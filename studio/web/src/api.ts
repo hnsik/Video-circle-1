@@ -137,6 +137,19 @@ async function req<T>(url: string, init?: RequestInit): Promise<T> {
   return data as T;
 }
 
+export interface ComponentStatus {
+  supported: boolean;
+  components: {
+    id: string;
+    current: string;
+    available: string;
+    can_install: boolean;
+    can_rollback: boolean;
+    rollback_target: string;
+    error: string;
+  }[];
+}
+
 export const api = {
   initSession,
   health: (refreshHw = false) =>
@@ -372,6 +385,12 @@ export const api = {
       body: JSON.stringify({ name, config }),
     }),
   deletePreset: (id: string) => req<{ deleted: boolean }>(`/api/presets/${id}`, { method: "DELETE" }),
+  components: (check = false) => req<ComponentStatus>(`/api/components?check=${check}`),
+  changeComponent: (name: string, action: "install" | "rollback", version: string) =>
+    req<ComponentStatus>(`/api/components/${encodeURIComponent(name)}/${action}`, {
+      method: "POST",
+      body: JSON.stringify({ version }),
+    }),
   getSettings: () => req<{ settings: StudioSettings }>("/api/settings"),
   saveSettings: (payload: Record<string, unknown>) =>
     req<{ settings: StudioSettings }>("/api/settings", {

@@ -61,6 +61,21 @@ const FALLBACK_CONFIG: StudioConfig = {
 
 export default function App() {
   const [tab, setTab] = useState<NavTab>("studio");
+  const [circleError, setCircleError] = useState("");
+
+  async function openCircleEditor(source = "") {
+    setCircleError("");
+    const bridge = window.pywebview?.api;
+    if (!bridge?.open_circle_editor) {
+      setCircleError("Редактор кружочков открывается из настольного приложения.");
+      return;
+    }
+    try {
+      await bridge.open_circle_editor(source);
+    } catch (reason) {
+      setCircleError(reason instanceof Error ? reason.message : String(reason));
+    }
+  }
   const [health, setHealth] = useState<HealthInfo | null>(null);
   const [assets, setAssets] = useState<AssetsInfo | null>(null);
   const [presets, setPresets] = useState<Preset[]>([]);
@@ -558,6 +573,8 @@ export default function App() {
       <SidebarConfig
         tab={tab}
         onTabChange={setTab}
+        onOpenCircleEditor={openCircleEditor}
+        circleError={circleError}
         config={config}
         onChange={patchConfig}
         assets={assets}
@@ -616,6 +633,7 @@ export default function App() {
               setEditorClipId(c.id);
             }}
             onRevealClip={nativeRevealFile}
+            onOpenCircleEditor={openCircleEditor}
             onPublishClip={handlePublishClip}
             selectedBatchIds={selectedBatchIds}
             onToggleBatchSelect={toggleBatchSelect}

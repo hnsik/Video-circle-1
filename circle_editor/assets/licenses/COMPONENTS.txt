@@ -1,0 +1,28 @@
+Video Circle Studio — компоненты поставки
+
+Python 3.12.10 (64-bit embeddable distribution, Python Software Foundation).
+Лицензия включена в runtime/LICENSE.txt. Исходный код:
+https://www.python.org/ftp/python/3.12.10/Python-3.12.10.tgz
+
+PySide6 / Shiboken6 / Qt 6.8.3. Динамические библиотеки загружаются из runtime.
+Пользователь может заменить их совместимой модифицированной версией.
+Сохраняются права на отладку таких модификаций и обратную разработку в этих целях.
+Тексты LGPLv3 и GPLv3 приложены. Первичные исходные архивы:
+https://download.qt.io/archive/qt/6.8/6.8.3/submodules/
+https://download.qt.io/official_releases/QtForPython/pyside6/PySide6-6.8.3-src/
+Qt Multimedia использует FFmpeg в отдельных DLL. Лицензия LGPLv2.1 приложена.
+https://ffmpeg.org/releases/
+
+FFmpeg и FFprobe 7.1.1, Gyan Essentials. Приложение запускает их как отдельные
+процессы. Оригинальные LICENSE и README сборки лежат рядом с программами.
+README содержит ревизию исходников и конфигурацию сборки.
+https://github.com/GyanD/codexffmpeg/releases/tag/7.1.1
+https://github.com/FFmpeg/FFmpeg/tree/db69d06eee
+https://www.gyan.dev/ffmpeg/builds/
+
+Pillow 11.3.0 — лицензия MIT-CMU, включена в метаданные пакета.
+https://github.com/python-pillow/Pillow/tree/11.3.0
+
+Roboto, Montserrat, Noto Sans, PT Sans и Oswald. Для каждого файла отдельный
+текст SIL Open Font License в assets/fonts. Оригиналы:
+https://github.com/google/fonts/tree/main/ofl

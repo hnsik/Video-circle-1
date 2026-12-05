@@ -5,7 +5,7 @@
 В frozen-режиме (boCut.exe):
   - APP_DIR       — строго папка рядом с exe (Path(sys.executable).resolve().parent:
                     read-only: studio/web/dist, assets, bin, *.pyd)
-  - USER_DATA_DIR — %LocalAppData%\\boCut (writable: .env, logs, bin/yt-dlp.exe, banners)
+  - USER_DATA_DIR — %LocalAppData%\\boCut Circle Studio (writable: .env, logs, bin/yt-dlp.exe, banners)
 """
 from __future__ import annotations
 
@@ -88,8 +88,8 @@ def user_data_dir() -> Path:
     """Пользовательская директория для .env, логов, баннеров, проектов и yt-dlp.exe.
 
     - dev: корень репозитория (как раньше);
-    - frozen: %LocalAppData%\\boCut;
-    - терминальная установка: %LocalAppData%\\boCut\\data (или BOCUT_DATA_DIR / маркер),
+    - frozen: %LocalAppData%\\boCut Circle Studio;
+    - терминальная установка: %LocalAppData%\\boCut Circle Studio\\data (или BOCUT_DATA_DIR / маркер),
       чтобы `bocut update` никогда не затирал проекты и настройки.
     """
     override = (os.environ.get("BOCUT_DATA_DIR") or "").strip()
@@ -102,13 +102,13 @@ def user_data_dir() -> Path:
             return Path(dd)
         local_app = (os.environ.get("LOCALAPPDATA") or "").strip()
         base = Path(local_app) if local_app else Path.home() / "AppData" / "Local"
-        return base / "boCut" / "data"
+        return base / "boCut Circle Studio" / "data"
     if not is_frozen():
         return _REPO_ROOT
     local_app = (os.environ.get("LOCALAPPDATA") or "").strip()
     if local_app:
-        return Path(local_app) / "boCut"
-    return Path.home() / "AppData" / "Local" / "boCut"
+        return Path(local_app) / "boCut Circle Studio"
+    return Path.home() / "AppData" / "Local" / "boCut Circle Studio"
 
 
 def env_path() -> Path:
@@ -218,6 +218,11 @@ def ensure_user_data_ready() -> Path:
 
 def find_binary(name: str) -> str | None:
     """Ищет бинарник в порядке: USER_DATA_DIR/bin -> APP_DIR/bin -> tools/ -> PATH."""
+    from core.component_updates import managed_binary
+
+    managed = managed_binary(name)
+    if managed:
+        return managed
     exe_names = (f"{name}.exe", name) if sys.platform.startswith("win") else (name,)
     adir = app_dir()
     udir = user_data_dir()

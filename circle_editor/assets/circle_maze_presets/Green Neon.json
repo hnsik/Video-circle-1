@@ -1,0 +1,792 @@
+{
+  "schema": "video-circle-studio/circle-maze",
+  "version": 1,
+  "data": {
+    "version": 1,
+    "enabled": true,
+    "x": 0.18,
+    "y": 0.59,
+    "width": 0.64,
+    "rotation": 0.0,
+    "opacity": 1.0,
+    "order": "above",
+    "seed": 1729,
+    "mode": "controlled",
+    "gravity": 1.2,
+    "drag": 0.03,
+    "ballCollisions": true,
+    "passRule": "first",
+    "fade": 0.35,
+    "shrink": 0.0,
+    "flash": 0.3,
+    "particles": 0,
+    "cycle": "repeat",
+    "cycleColors": false,
+    "transition": 0.4,
+    "duration": 15.0,
+    "fps": 30,
+    "batch": "same",
+    "batchCount": 3,
+    "randomize": [
+      "holes",
+      "rotation",
+      "velocities",
+      "colors"
+    ],
+    "rings": [
+      {
+        "radius": 0.3,
+        "thickness": 0.018,
+        "holes": 1,
+        "offsets": [
+          0.0
+        ],
+        "gap": 65.0,
+        "angle": 0.0,
+        "omega": 22.0,
+        "rounded": true,
+        "fill": {
+          "kind": "linear",
+          "stops": [
+            {
+              "pos": 0.0,
+              "color": "#32e75d"
+            },
+            {
+              "pos": 1.0,
+              "color": "#e8ed59"
+            }
+          ],
+          "opacity": 1.0,
+          "width": 0.006,
+          "angle": 90.0,
+          "speed": 0.12,
+          "intensity": 0.5
+        },
+        "outline": {
+          "kind": "solid",
+          "stops": [
+            {
+              "pos": 0.0,
+              "color": "#c8fb4f"
+            }
+          ],
+          "opacity": 1.0,
+          "width": 0.003,
+          "angle": 90.0,
+          "speed": 0.12,
+          "intensity": 0.5
+        },
+        "inner": {
+          "kind": "solid",
+          "stops": [
+            {
+              "pos": 0.0,
+              "color": "#11402f"
+            }
+          ],
+          "opacity": 0.0,
+          "width": 0.002,
+          "angle": 90.0,
+          "speed": 0.12,
+          "intensity": 0.5
+        },
+        "glow": {
+          "kind": "solid",
+          "stops": [
+            {
+              "pos": 0.0,
+              "color": "#72ef94"
+            }
+          ],
+          "opacity": 0.0,
+          "width": 0.015,
+          "angle": 90.0,
+          "speed": 0.12,
+          "intensity": 0.5
+        },
+        "shadow": {
+          "kind": "solid",
+          "stops": [
+            {
+              "pos": 0.0,
+              "color": "#000000"
+            }
+          ],
+          "opacity": 0.0,
+          "width": 0.012,
+          "angle": 90.0,
+          "speed": 0.12,
+          "intensity": 0.5
+        }
+      },
+      {
+        "radius": 0.375,
+        "thickness": 0.018,
+        "holes": 1,
+        "offsets": [
+          0.0
+        ],
+        "gap": 65.0,
+        "angle": 15.0,
+        "omega": -17.0,
+        "rounded": true,
+        "fill": {
+          "kind": "linear",
+          "stops": [
+            {
+              "pos": 0.0,
+              "color": "#32e75d"
+            },
+            {
+              "pos": 1.0,
+              "color": "#e8ed59"
+            }
+          ],
+          "opacity": 1.0,
+          "width": 0.006,
+          "angle": 90.0,
+          "speed": 0.12,
+          "intensity": 0.5
+        },
+        "outline": {
+          "kind": "solid",
+          "stops": [
+            {
+              "pos": 0.0,
+              "color": "#c8fb4f"
+            }
+          ],
+          "opacity": 1.0,
+          "width": 0.003,
+          "angle": 90.0,
+          "speed": 0.12,
+          "intensity": 0.5
+        },
+        "inner": {
+          "kind": "solid",
+          "stops": [
+            {
+              "pos": 0.0,
+              "color": "#11402f"
+            }
+          ],
+          "opacity": 0.0,
+          "width": 0.002,
+          "angle": 90.0,
+          "speed": 0.12,
+          "intensity": 0.5
+        },
+        "glow": {
+          "kind": "solid",
+          "stops": [
+            {
+              "pos": 0.0,
+              "color": "#72ef94"
+            }
+          ],
+          "opacity": 0.0,
+          "width": 0.015,
+          "angle": 90.0,
+          "speed": 0.12,
+          "intensity": 0.5
+        },
+        "shadow": {
+          "kind": "solid",
+          "stops": [
+            {
+              "pos": 0.0,
+              "color": "#000000"
+            }
+          ],
+          "opacity": 0.0,
+          "width": 0.012,
+          "angle": 90.0,
+          "speed": 0.12,
+          "intensity": 0.5
+        }
+      },
+      {
+        "radius": 0.44999999999999996,
+        "thickness": 0.018,
+        "holes": 1,
+        "offsets": [
+          0.0
+        ],
+        "gap": 65.0,
+        "angle": 30.0,
+        "omega": 22.0,
+        "rounded": true,
+        "fill": {
+          "kind": "linear",
+          "stops": [
+            {
+              "pos": 0.0,
+              "color": "#32e75d"
+            },
+            {
+              "pos": 1.0,
+              "color": "#e8ed59"
+            }
+          ],
+          "opacity": 1.0,
+          "width": 0.006,
+          "angle": 90.0,
+          "speed": 0.12,
+          "intensity": 0.5
+        },
+        "outline": {
+          "kind": "solid",
+          "stops": [
+            {
+              "pos": 0.0,
+              "color": "#c8fb4f"
+            }
+          ],
+          "opacity": 1.0,
+          "width": 0.003,
+          "angle": 90.0,
+          "speed": 0.12,
+          "intensity": 0.5
+        },
+        "inner": {
+          "kind": "solid",
+          "stops": [
+            {
+              "pos": 0.0,
+              "color": "#11402f"
+            }
+          ],
+          "opacity": 0.0,
+          "width": 0.002,
+          "angle": 90.0,
+          "speed": 0.12,
+          "intensity": 0.5
+        },
+        "glow": {
+          "kind": "solid",
+          "stops": [
+            {
+              "pos": 0.0,
+              "color": "#72ef94"
+            }
+          ],
+          "opacity": 0.0,
+          "width": 0.015,
+          "angle": 90.0,
+          "speed": 0.12,
+          "intensity": 0.5
+        },
+        "shadow": {
+          "kind": "solid",
+          "stops": [
+            {
+              "pos": 0.0,
+              "color": "#000000"
+            }
+          ],
+          "opacity": 0.0,
+          "width": 0.012,
+          "angle": 90.0,
+          "speed": 0.12,
+          "intensity": 0.5
+        }
+      },
+      {
+        "radius": 0.5249999999999999,
+        "thickness": 0.018,
+        "holes": 1,
+        "offsets": [
+          0.0
+        ],
+        "gap": 65.0,
+        "angle": 45.0,
+        "omega": -17.0,
+        "rounded": true,
+        "fill": {
+          "kind": "linear",
+          "stops": [
+            {
+              "pos": 0.0,
+              "color": "#32e75d"
+            },
+            {
+              "pos": 1.0,
+              "color": "#e8ed59"
+            }
+          ],
+          "opacity": 1.0,
+          "width": 0.006,
+          "angle": 90.0,
+          "speed": 0.12,
+          "intensity": 0.5
+        },
+        "outline": {
+          "kind": "solid",
+          "stops": [
+            {
+              "pos": 0.0,
+              "color": "#c8fb4f"
+            }
+          ],
+          "opacity": 1.0,
+          "width": 0.003,
+          "angle": 90.0,
+          "speed": 0.12,
+          "intensity": 0.5
+        },
+        "inner": {
+          "kind": "solid",
+          "stops": [
+            {
+              "pos": 0.0,
+              "color": "#11402f"
+            }
+          ],
+          "opacity": 0.0,
+          "width": 0.002,
+          "angle": 90.0,
+          "speed": 0.12,
+          "intensity": 0.5
+        },
+        "glow": {
+          "kind": "solid",
+          "stops": [
+            {
+              "pos": 0.0,
+              "color": "#72ef94"
+            }
+          ],
+          "opacity": 0.0,
+          "width": 0.015,
+          "angle": 90.0,
+          "speed": 0.12,
+          "intensity": 0.5
+        },
+        "shadow": {
+          "kind": "solid",
+          "stops": [
+            {
+              "pos": 0.0,
+              "color": "#000000"
+            }
+          ],
+          "opacity": 0.0,
+          "width": 0.012,
+          "angle": 90.0,
+          "speed": 0.12,
+          "intensity": 0.5
+        }
+      },
+      {
+        "radius": 0.6,
+        "thickness": 0.018,
+        "holes": 1,
+        "offsets": [
+          0.0
+        ],
+        "gap": 65.0,
+        "angle": 60.0,
+        "omega": 22.0,
+        "rounded": true,
+        "fill": {
+          "kind": "linear",
+          "stops": [
+            {
+              "pos": 0.0,
+              "color": "#32e75d"
+            },
+            {
+              "pos": 1.0,
+              "color": "#e8ed59"
+            }
+          ],
+          "opacity": 1.0,
+          "width": 0.006,
+          "angle": 90.0,
+          "speed": 0.12,
+          "intensity": 0.5
+        },
+        "outline": {
+          "kind": "solid",
+          "stops": [
+            {
+              "pos": 0.0,
+              "color": "#c8fb4f"
+            }
+          ],
+          "opacity": 1.0,
+          "width": 0.003,
+          "angle": 90.0,
+          "speed": 0.12,
+          "intensity": 0.5
+        },
+        "inner": {
+          "kind": "solid",
+          "stops": [
+            {
+              "pos": 0.0,
+              "color": "#11402f"
+            }
+          ],
+          "opacity": 0.0,
+          "width": 0.002,
+          "angle": 90.0,
+          "speed": 0.12,
+          "intensity": 0.5
+        },
+        "glow": {
+          "kind": "solid",
+          "stops": [
+            {
+              "pos": 0.0,
+              "color": "#72ef94"
+            }
+          ],
+          "opacity": 0.0,
+          "width": 0.015,
+          "angle": 90.0,
+          "speed": 0.12,
+          "intensity": 0.5
+        },
+        "shadow": {
+          "kind": "solid",
+          "stops": [
+            {
+              "pos": 0.0,
+              "color": "#000000"
+            }
+          ],
+          "opacity": 0.0,
+          "width": 0.012,
+          "angle": 90.0,
+          "speed": 0.12,
+          "intensity": 0.5
+        }
+      },
+      {
+        "radius": 0.675,
+        "thickness": 0.018,
+        "holes": 1,
+        "offsets": [
+          0.0
+        ],
+        "gap": 65.0,
+        "angle": 75.0,
+        "omega": -17.0,
+        "rounded": true,
+        "fill": {
+          "kind": "linear",
+          "stops": [
+            {
+              "pos": 0.0,
+              "color": "#32e75d"
+            },
+            {
+              "pos": 1.0,
+              "color": "#e8ed59"
+            }
+          ],
+          "opacity": 1.0,
+          "width": 0.006,
+          "angle": 90.0,
+          "speed": 0.12,
+          "intensity": 0.5
+        },
+        "outline": {
+          "kind": "solid",
+          "stops": [
+            {
+              "pos": 0.0,
+              "color": "#c8fb4f"
+            }
+          ],
+          "opacity": 1.0,
+          "width": 0.003,
+          "angle": 90.0,
+          "speed": 0.12,
+          "intensity": 0.5
+        },
+        "inner": {
+          "kind": "solid",
+          "stops": [
+            {
+              "pos": 0.0,
+              "color": "#11402f"
+            }
+          ],
+          "opacity": 0.0,
+          "width": 0.002,
+          "angle": 90.0,
+          "speed": 0.12,
+          "intensity": 0.5
+        },
+        "glow": {
+          "kind": "solid",
+          "stops": [
+            {
+              "pos": 0.0,
+              "color": "#72ef94"
+            }
+          ],
+          "opacity": 0.0,
+          "width": 0.015,
+          "angle": 90.0,
+          "speed": 0.12,
+          "intensity": 0.5
+        },
+        "shadow": {
+          "kind": "solid",
+          "stops": [
+            {
+              "pos": 0.0,
+              "color": "#000000"
+            }
+          ],
+          "opacity": 0.0,
+          "width": 0.012,
+          "angle": 90.0,
+          "speed": 0.12,
+          "intensity": 0.5
+        }
+      },
+      {
+        "radius": 0.75,
+        "thickness": 0.018,
+        "holes": 1,
+        "offsets": [
+          0.0
+        ],
+        "gap": 65.0,
+        "angle": 90.0,
+        "omega": 22.0,
+        "rounded": true,
+        "fill": {
+          "kind": "linear",
+          "stops": [
+            {
+              "pos": 0.0,
+              "color": "#32e75d"
+            },
+            {
+              "pos": 1.0,
+              "color": "#e8ed59"
+            }
+          ],
+          "opacity": 1.0,
+          "width": 0.006,
+          "angle": 90.0,
+          "speed": 0.12,
+          "intensity": 0.5
+        },
+        "outline": {
+          "kind": "solid",
+          "stops": [
+            {
+              "pos": 0.0,
+              "color": "#c8fb4f"
+            }
+          ],
+          "opacity": 1.0,
+          "width": 0.003,
+          "angle": 90.0,
+          "speed": 0.12,
+          "intensity": 0.5
+        },
+        "inner": {
+          "kind": "solid",
+          "stops": [
+            {
+              "pos": 0.0,
+              "color": "#11402f"
+            }
+          ],
+          "opacity": 0.0,
+          "width": 0.002,
+          "angle": 90.0,
+          "speed": 0.12,
+          "intensity": 0.5
+        },
+        "glow": {
+          "kind": "solid",
+          "stops": [
+            {
+              "pos": 0.0,
+              "color": "#72ef94"
+            }
+          ],
+          "opacity": 0.0,
+          "width": 0.015,
+          "angle": 90.0,
+          "speed": 0.12,
+          "intensity": 0.5
+        },
+        "shadow": {
+          "kind": "solid",
+          "stops": [
+            {
+              "pos": 0.0,
+              "color": "#000000"
+            }
+          ],
+          "opacity": 0.0,
+          "width": 0.012,
+          "angle": 90.0,
+          "speed": 0.12,
+          "intensity": 0.5
+        }
+      },
+      {
+        "radius": 0.825,
+        "thickness": 0.018,
+        "holes": 1,
+        "offsets": [
+          0.0
+        ],
+        "gap": 65.0,
+        "angle": 105.0,
+        "omega": -17.0,
+        "rounded": true,
+        "fill": {
+          "kind": "linear",
+          "stops": [
+            {
+              "pos": 0.0,
+              "color": "#32e75d"
+            },
+            {
+              "pos": 1.0,
+              "color": "#e8ed59"
+            }
+          ],
+          "opacity": 1.0,
+          "width": 0.006,
+          "angle": 90.0,
+          "speed": 0.12,
+          "intensity": 0.5
+        },
+        "outline": {
+          "kind": "solid",
+          "stops": [
+            {
+              "pos": 0.0,
+              "color": "#c8fb4f"
+            }
+          ],
+          "opacity": 1.0,
+          "width": 0.003,
+          "angle": 90.0,
+          "speed": 0.12,
+          "intensity": 0.5
+        },
+        "inner": {
+          "kind": "solid",
+          "stops": [
+            {
+              "pos": 0.0,
+              "color": "#11402f"
+            }
+          ],
+          "opacity": 0.0,
+          "width": 0.002,
+          "angle": 90.0,
+          "speed": 0.12,
+          "intensity": 0.5
+        },
+        "glow": {
+          "kind": "solid",
+          "stops": [
+            {
+              "pos": 0.0,
+              "color": "#72ef94"
+            }
+          ],
+          "opacity": 0.0,
+          "width": 0.015,
+          "angle": 90.0,
+          "speed": 0.12,
+          "intensity": 0.5
+        },
+        "shadow": {
+          "kind": "solid",
+          "stops": [
+            {
+              "pos": 0.0,
+              "color": "#000000"
+            }
+          ],
+          "opacity": 0.0,
+          "width": 0.012,
+          "angle": 90.0,
+          "speed": 0.12,
+          "intensity": 0.5
+        }
+      }
+    ],
+    "balls": [
+      {
+        "radius": 0.027,
+        "mass": 1.0,
+        "x": 0.0,
+        "y": -0.08,
+        "vx": 0.2,
+        "vy": 0.05,
+        "maxSpeed": 1.2,
+        "restitution": 0.85,
+        "friction": 0.12,
+        "gravity": 1.0,
+        "fill": {
+          "kind": "radial",
+          "stops": [
+            {
+              "pos": 0.0,
+              "color": "#ff213e"
+            },
+            {
+              "pos": 1.0,
+              "color": "#ff9687"
+            }
+          ],
+          "opacity": 1.0,
+          "width": 0.006,
+          "angle": 90.0,
+          "speed": 0.12,
+          "intensity": 0.5
+        },
+        "glow": {
+          "kind": "solid",
+          "stops": [
+            {
+              "pos": 0.0,
+              "color": "#ff4165"
+            }
+          ],
+          "opacity": 0.25,
+          "width": 0.03,
+          "angle": 90.0,
+          "speed": 0.12,
+          "intensity": 0.5
+        },
+        "shadow": {
+          "kind": "solid",
+          "stops": [
+            {
+              "pos": 0.0,
+              "color": "#000000"
+            }
+          ],
+          "opacity": 0.3,
+          "width": 0.01,
+          "angle": 90.0,
+          "speed": 0.12,
+          "intensity": 0.5
+        },
+        "trail": 0.25,
+        "trailLength": 0.45,
+        "squash": 0.18,
+        "pulse": 0.025,
+        "colorSpeed": 0.0
+      }
+    ]
+  }
+}

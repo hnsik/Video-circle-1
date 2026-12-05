@@ -1,3 +1,4 @@
+import { ComponentUpdates } from "./ComponentUpdates";
 import React, { useEffect, useState } from "react";
 import { CheckCircle2, ChevronDown, Cpu, Eye, EyeOff, FolderUp, KeyRound, Loader2, LogOut, Play, RefreshCw, Save, Send, Square } from "lucide-react";
 import { api, nativePickFile, nativePickFolder } from "../api";
@@ -25,7 +26,6 @@ export const SettingsView: React.FC<Props> = ({ health, onHealthRefresh }) => {
   const [saving, setSaving] = useState(false);
   const [savedMsg, setSavedMsg] = useState("");
   const [errMsg, setErrMsg] = useState("");
-  const [ytLoading, setYtLoading] = useState(false);
   const [ytAuthBusy, setYtAuthBusy] = useState(false);
   const [ytMsg, setYtMsg] = useState("");
   const [ytErr, setYtErr] = useState("");
@@ -116,21 +116,6 @@ export const SettingsView: React.FC<Props> = ({ health, onHealthRefresh }) => {
       setErrMsg((e as Error).message);
     } finally {
       setSaving(false);
-    }
-  };
-
-  const handleUpdateYtdlp = async () => {
-    setYtLoading(true);
-    setYtMsg("");
-    setYtErr("");
-    try {
-      const res = await api.updateYtdlp();
-      await onHealthRefresh();
-      setYtMsg(`✅ Загрузчик yt-dlp обновлён до ${res.version}`);
-    } catch (e) {
-      setYtErr((e as Error).message);
-    } finally {
-      setYtLoading(false);
     }
   };
 
@@ -261,7 +246,7 @@ export const SettingsView: React.FC<Props> = ({ health, onHealthRefresh }) => {
       <div className="max-w-4xl mx-auto space-y-4">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-lg font-bold text-white">Настройки boCut Studio</h1>
+            <h1 className="text-lg font-bold text-white">Настройки boCut Circle Studio</h1>
             <p className="text-xs text-slate-400">
               Локальный режим работает без ключей. API-ключи и бот — опционально.
             </p>
@@ -623,6 +608,8 @@ export const SettingsView: React.FC<Props> = ({ health, onHealthRefresh }) => {
           </div>
         </section>
 
+        <ComponentUpdates onChanged={() => onHealthRefresh(true)} />
+
         {/* YouTube */}
         <section className="rounded-xl border border-[#232838] bg-[#151821] p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -705,16 +692,6 @@ export const SettingsView: React.FC<Props> = ({ health, onHealthRefresh }) => {
             {ytMsg && <span className="text-xs text-emerald-400">{ytMsg}</span>}
             {ytErr && <span className="text-xs text-red-400">{ytErr}</span>}
 
-            <button
-              type="button"
-              disabled={ytLoading || ytAuthBusy}
-              onClick={handleUpdateYtdlp}
-              className="px-3 py-2 rounded-xl bg-[#0D0F14] hover:bg-violet-600/20 border border-[#232838] text-xs text-slate-200 flex items-center gap-1.5 transition disabled:opacity-50"
-              title="Скачать свежую версию yt-dlp.exe без переустановки boCut"
-            >
-              <RefreshCw className={`w-3.5 h-3.5 ${ytLoading ? "animate-spin" : ""}`} />
-              {ytLoading ? "Обновление yt-dlp…" : "🔄 Обновить загрузчик (yt-dlp)"}
-            </button>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
@@ -811,16 +788,6 @@ export const SettingsView: React.FC<Props> = ({ health, onHealthRefresh }) => {
                     </button>
                   </div>
                 </div>
-              </div>
-              <div className="flex items-center gap-3">
-                <button
-                  type="button"
-                  disabled={ytLoading}
-                  onClick={handleUpdateYtdlp}
-                  className="px-3 py-1.5 rounded-xl bg-[#1C2130] hover:bg-violet-600/25 border border-[#232838] text-xs text-slate-200 disabled:opacity-50"
-                >
-                  {ytLoading ? "Обновление…" : "🔄 Обновить загрузчик (yt-dlp)"}
-                </button>
               </div>
             </div>
           </details>

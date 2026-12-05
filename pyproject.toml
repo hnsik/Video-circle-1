@@ -1,5 +1,5 @@
 [project]
-name = "bocut-studio"
+name = "bocut-circle-studio"
 version = "1.1.4"
 description = "boCut Studio — локальная нарезка длинных видео в вертикальные Shorts/Reels (Whisper + локальный скоринг + FFmpeg/OpenCV)."
 readme = "README.md"
@@ -35,6 +35,8 @@ dependencies = [
     "aiofiles>=23.0.0",
     "truststore>=0.9.0",
     "customtkinter>=5.2.0",
+    "PySide6==6.8.3",
+    "filelock>=3.13",
     "pythonnet>=3.0.0; sys_platform == 'win32'",
     "clr_loader>=0.2.0; sys_platform == 'win32'",
     "pywin32-ctypes>=0.2.0; sys_platform == 'win32'",

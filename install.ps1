@@ -1,31 +1,31 @@
 ﻿<#
 .SYNOPSIS
-    Терминальный установщик boCut Studio (open-source, без Nuitka/PyInstaller).
+    Терминальный установщик boCut Circle Studio (open-source, без Nuitka/PyInstaller).
 .DESCRIPTION
     Ставит uv, Python 3.12, зависимости, бинарники (ffmpeg/yt-dlp/deno) и ярлыки.
     Работает в Windows PowerShell 5.1 и PowerShell 7. Код отдельно от данных:
-    обновления (bocut update) не затирают проекты и настройки.
+    используйте install.ps1 из новой распакованной версии для обновления программы.
 .PARAMETER InstallDir
-    Папка программы (по умолчанию %LOCALAPPDATA%\boCut\app).
+    Папка программы (по умолчанию %LOCALAPPDATA%\boCut Circle Studio\app).
 .PARAMETER DataDir
-    Папка данных пользователя (по умолчанию %LOCALAPPDATA%\boCut\data).
-.PARAMETER Branch
-    Ветка GitHub для удалённой установки (по умолчанию main).
-.PARAMETER Update
-    Быстрое обновление поверх существующей установки.
+    Папка данных пользователя (по умолчанию %LOCALAPPDATA%\boCut Circle Studio\data).
 .PARAMETER Uninstall
     Аккуратное удаление программы и ярлыков.
 #>
 [CmdletBinding()]
 param(
-    [string]$InstallDir = (Join-Path $env:LOCALAPPDATA "boCut\app"),
-    [string]$DataDir = (Join-Path $env:LOCALAPPDATA "boCut\data"),
-    [string]$Branch = "main",
-    [switch]$Update,
+    [string]$InstallDir = (Join-Path $env:LOCALAPPDATA "boCut Circle Studio\app"),
+    [string]$DataDir = (Join-Path $env:LOCALAPPDATA "boCut Circle Studio\data"),
     [switch]$Uninstall
 )
 
 $ErrorActionPreference = "Stop"
+$markerFile = Join-Path $InstallDir ".bocut_install.json"
+if (-not $PSBoundParameters.ContainsKey("DataDir") -and (Test-Path $markerFile)) {
+    $savedMarker = Get-Content $markerFile -Raw -Encoding UTF8 | ConvertFrom-Json
+    if ($savedMarker.data_dir) { $DataDir = $savedMarker.data_dir }
+}
+
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 $ProgressPreference = "SilentlyContinue"
 $env:PYTHONIOENCODING = "utf-8"
@@ -36,25 +36,6 @@ function Write-Ok($msg)    { Write-Host "  [OK] $msg" -ForegroundColor Green }
 function Write-Warn2($msg) { Write-Host "  [!] $msg" -ForegroundColor Yellow }
 function Write-Err2($msg)  { Write-Host "  [X] $msg" -ForegroundColor Red }
 function Fail($msg)        { Write-Err2 $msg; exit 1 }
-
-# Загрузка файла с повторами (сеть/прокси/raw.githubusercontent порой обрываются).
-function Invoke-DownloadRetry($Url, $OutFile, $Attempts = 5) {
-    $lastErr = $null
-    for ($i = 1; $i -le $Attempts; $i++) {
-        try {
-            Invoke-WebRequest -Uri $Url -OutFile $OutFile -UseBasicParsing -TimeoutSec 90
-            if ((Test-Path $OutFile) -and ((Get-Item $OutFile).Length -gt 0)) { return $true }
-        } catch {
-            $lastErr = $_.Exception.Message
-            Write-Warn2 "Загрузка не удалась (попытка $i/$Attempts): $lastErr"
-            Start-Sleep -Seconds (2 * $i)
-        }
-    }
-    if ($lastErr) { Write-Warn2 "Последняя ошибка загрузки: $lastErr" }
-    return $false
-}
-
-$RepoUrl = "https://github.com/JAGUARWR/boCut_"
 
 # Автоподхват системного прокси Windows для uv/загрузок (uv не читает системный прокси сам).
 if (-not $env:HTTPS_PROXY -and -not $env:HTTP_PROXY) {
@@ -80,11 +61,11 @@ if (-not $env:HTTPS_PROXY -and -not $env:HTTP_PROXY) {
 
 # ---------------------------------------------------------------- Uninstall
 if ($Uninstall) {
-    Write-Step "Удаление boCut Studio"
+    Write-Step "Удаление boCut Circle Studio"
     $shell = New-Object -ComObject WScript.Shell
     foreach ($lnk in @(
-        (Join-Path ([Environment]::GetFolderPath("Desktop")) "boCut Studio.lnk"),
-        (Join-Path ([Environment]::GetFolderPath("Programs")) "boCut Studio.lnk")
+        (Join-Path ([Environment]::GetFolderPath("Desktop")) "boCut Circle Studio.lnk"),
+        (Join-Path ([Environment]::GetFolderPath("Programs")) "boCut Circle Studio.lnk")
     )) {
         if (Test-Path $lnk) { Remove-Item $lnk -Force; Write-Ok "Ярлык удалён: $lnk" }
     }
@@ -104,12 +85,12 @@ if ($Uninstall) {
         Remove-Item $InstallDir -Recurse -Force
         Write-Ok "Программа удалена: $InstallDir"
     }
-    Write-Host "boCut Studio удалён." -ForegroundColor Green
+    Write-Host "boCut Circle Studio удалён." -ForegroundColor Green
     exit 0
 }
 
 Write-Host ""
-Write-Host "  boCut Studio — установка через терминал (uv)" -ForegroundColor Magenta
+Write-Host "  boCut Circle Studio — установка через терминал (uv)" -ForegroundColor Magenta
 Write-Host "  Код: $InstallDir" -ForegroundColor DarkGray
 Write-Host "  Данные: $DataDir" -ForegroundColor DarkGray
 Write-Host ""
@@ -166,25 +147,7 @@ if ($localSource -and ((Resolve-Path $localSource).Path -eq (Resolve-Path $Insta
     if ($rc -ge 8) { Fail "robocopy завершился с ошибкой (код $rc)" }
     Write-Ok "Исходники скопированы в $InstallDir"
 } else {
-    Write-Warn2 "Удалённая установка: скачиваю архив $RepoUrl ($Branch)"
-    $tmpZip = Join-Path $env:TEMP "bocut-$Branch.zip"
-    $tmpExtract = Join-Path $env:TEMP "bocut-extract-$([guid]::NewGuid().ToString('N'))"
-    if (-not (Invoke-DownloadRetry "$RepoUrl/archive/refs/heads/$Branch.zip" $tmpZip 5)) {
-        Fail "Не удалось скачать архив после 5 попыток (проверьте сеть/прокси): $RepoUrl"
-    }
-    Expand-Archive -Path $tmpZip -DestinationPath $tmpExtract -Force
-    $inner = Get-ChildItem -Path $tmpExtract -Directory | Select-Object -First 1
-    if (-not $inner) { Fail "Архив пуст" }
-    New-Item -ItemType Directory -Force -Path $InstallDir | Out-Null
-    $rc = (Start-Process robocopy -ArgumentList @(
-        "`"$($inner.FullName)`"", "`"$InstallDir`"", "/E", "/NFL", "/NDL", "/NJH", "/NJS", "/NP",
-        "/XD", ".venv", "data", "bin",
-        "/XF", ".bocut_install.json"
-    ) -Wait -NoNewWindow -PassThru).ExitCode
-    if ($rc -ge 8) { Fail "robocopy архива завершился с ошибкой (код $rc)" }
-    Remove-Item $tmpZip -Force -ErrorAction SilentlyContinue
-    Remove-Item $tmpExtract -Recurse -Force -ErrorAction SilentlyContinue
-    Write-Ok "Исходники распакованы в $InstallDir"
+    Fail "Сначала распакуйте полный архив boCut Circle Studio, затем запустите install.ps1 из этой папки."
 }
 
 if (-not (Test-Path (Join-Path $InstallDir "studio\desktop.py"))) {
@@ -334,28 +297,23 @@ New-Item -ItemType Directory -Force -Path $DataDir | Out-Null
 $marker = @{
     install_dir = $InstallDir
     data_dir    = $DataDir
-    branch      = $Branch
     version     = "1.1.4"
 } | ConvertTo-Json
 [System.IO.File]::WriteAllText((Join-Path $InstallDir ".bocut_install.json"), $marker, (New-Object System.Text.UTF8Encoding $false))
 
-# bocut.cmd
-$cmdPath = Join-Path $InstallDir "bocut.cmd"
+# bocut-circle.cmd
+$cmdPath = Join-Path $InstallDir "bocut-circle.cmd"
 $cmdContent = @'
 @echo off
 setlocal
 set "BOCUT_HOME=%~dp0"
 if "%~1"=="" goto run
-if /i "%~1"=="update" goto update
 if /i "%~1"=="doctor" goto doctor
 if /i "%~1"=="uninstall" goto uninstall
-echo Unknown command: %~1  (use: bocut ^| update ^| doctor ^| uninstall)
+echo Unknown command: %~1  (use: bocut-circle ^| doctor ^| uninstall)
 exit /b 1
 :run
 start "" "%BOCUT_HOME%.venv\Scripts\pythonw.exe" "%BOCUT_HOME%studio\desktop.py"
-exit /b 0
-:update
-powershell -NoProfile -ExecutionPolicy Bypass -File "%BOCUT_HOME%install.ps1" -Update -InstallDir "%BOCUT_HOME%."
 exit /b 0
 :doctor
 "%BOCUT_HOME%.venv\Scripts\python.exe" "%BOCUT_HOME%studio\desktop.py" --doctor
@@ -365,7 +323,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "%BOCUT_HOME%install.ps1" -U
 exit /b 0
 '@
 [System.IO.File]::WriteAllText($cmdPath, $cmdContent, (New-Object System.Text.UTF8Encoding $false))
-Write-Ok "bocut.cmd создан"
+Write-Ok "bocut-circle.cmd создан"
 
 # PATH (HKCU\Environment)
 $userPath = [Environment]::GetEnvironmentVariable("Path", "User")
@@ -383,25 +341,24 @@ $shell = New-Object -ComObject WScript.Shell
 $pythonw = Join-Path $venvDir "Scripts\pythonw.exe"
 $icon = Join-Path $InstallDir "assets\icon.ico"
 foreach ($folder in @([Environment]::GetFolderPath("Desktop"), [Environment]::GetFolderPath("Programs"))) {
-    $lnk = Join-Path $folder "boCut Studio.lnk"
+    $lnk = Join-Path $folder "boCut Circle Studio.lnk"
     $sc = $shell.CreateShortcut($lnk)
     $sc.TargetPath = $pythonw
     $sc.Arguments = "`"$(Join-Path $InstallDir 'studio\desktop.py')`""
     $sc.WorkingDirectory = $InstallDir
     if (Test-Path $icon) { $sc.IconLocation = $icon }
-    $sc.Description = "boCut Studio — нарезка видео в Shorts/Reels"
+    $sc.Description = "boCut Circle Studio — видеокружочки и нарезка для Shorts/Reels"
     $sc.Save()
 }
 Write-Ok "Ярлыки созданы (Рабочий стол и меню Пуск)"
 
 Write-Host ""
-Write-Host "  Готово! boCut Studio установлен." -ForegroundColor Green
+Write-Host "  Готово! boCut Circle Studio установлен." -ForegroundColor Green
 Write-Host ""
-Write-Host "  Запуск:    bocut   (или ярлык 'boCut Studio' на рабочем столе)" -ForegroundColor White
-Write-Host "  Обновление: bocut update" -ForegroundColor White
-Write-Host "  Диагностика: bocut doctor" -ForegroundColor White
-Write-Host "  Удаление:  bocut uninstall" -ForegroundColor White
+Write-Host "  Запуск:    bocut-circle   (или ярлык 'boCut Circle Studio' на рабочем столе)" -ForegroundColor White
+Write-Host "  Диагностика: bocut-circle doctor" -ForegroundColor White
+Write-Host "  Удаление:  bocut-circle uninstall" -ForegroundColor White
 Write-Host ""
-Write-Host "  Откройте НОВОЕ окно терминала, чтобы команда bocut появилась в PATH." -ForegroundColor DarkGray
+Write-Host "  Откройте НОВОЕ окно терминала, чтобы команда bocut-circle появилась в PATH." -ForegroundColor DarkGray
 Write-Host "  Данные и проекты: $DataDir" -ForegroundColor DarkGray
 Write-Host ""

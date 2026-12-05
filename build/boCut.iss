@@ -1,4 +1,4 @@
-; Inno Setup Script для boCut Studio v1.1.4 (закрытая коммерческая/бесплатная Windows-сборка)
+﻿; Inno Setup Script для boCut Circle Studio v1.1.4 (закрытая коммерческая/бесплатная Windows-сборка)
 #ifndef REPO_ROOT
   #define REPO_ROOT ".."
 #endif
@@ -6,7 +6,7 @@
   #define BUILD_ROOT "E:\narezka_data\release_build"
 #endif
 
-#define MyAppName "boCut Studio"
+#define MyAppName "boCut Circle Studio"
 #ifndef MyAppVersion
   #define MyAppVersion "1.1.4"
 #endif
@@ -14,19 +14,19 @@
 #define MyAppExeName "boCut.exe"
 
 [Setup]
-AppId={{8E92D9F4-3B76-4E53-9B2E-7C6413C7A901}
+AppId={{C85735CA-9035-4548-98BA-E731DBF2C7F3}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 AppVerName={#MyAppName} {#MyAppVersion}
 AppPublisher={#MyAppPublisher}
-DefaultDirName={localappdata}\Programs\boCut
+DefaultDirName={localappdata}\Programs\boCut Circle Studio
 DefaultGroupName={#MyAppName}
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 OutputDir={#BUILD_ROOT}\installer
-OutputBaseFilename=boCut_Setup_v{#MyAppVersion}
+OutputBaseFilename=boCut_Circle_Setup_v{#MyAppVersion}
 SetupIconFile={#REPO_ROOT}\assets\icon.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
 Compression=lzma2/fast
@@ -85,7 +85,7 @@ begin
     exit;
 
   if MsgBox(
-    'Для интерфейса boCut Studio требуется Microsoft Edge WebView2 Runtime.' + #13#10 +
+    'Для интерфейса boCut Circle Studio требуется Microsoft Edge WebView2 Runtime.' + #13#10 +
     'Скачать и установить официальный компонент сейчас?',
     mbConfirmation, MB_YESNO) = IDNO then
   begin

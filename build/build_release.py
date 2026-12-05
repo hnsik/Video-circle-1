@@ -29,7 +29,7 @@ from build.prepare_vendor import prepare_vendor  # noqa: E402
 from core import runtime  # noqa: E402
 
 # Пакеты проекта, которые обязательно компилируются в закрытый бинарник.
-LOCAL_PACKAGES: tuple[str, ...] = ("core", "studio", "bot", "utils")
+LOCAL_PACKAGES: tuple[str, ...] = ("core", "studio", "bot", "utils", "circle_editor")
 FORBIDDEN_INTERNAL_NAMES: tuple[str, ...] = ("core", "studio", "bot", "utils", "ui", "tests", "build")
 
 # Нативные/данные пакеты, которые Nuitka должна включить целиком (DLL + данные).
@@ -38,7 +38,7 @@ FORBIDDEN_INTERNAL_NAMES: tuple[str, ...] = ("core", "studio", "bot", "utils", "
 # openai, numpy, PIL, av, onnxruntime…) Nuitka проследует по импортам сама —
 # полный --include-package тянет их тестовые деревья и раздувает анализ/память.
 INCLUDE_PACKAGES: tuple[str, ...] = (
-    "core", "studio", "bot", "utils",
+    "core", "studio", "bot", "utils", "circle_editor",
     "faster_whisper", "ctranslate2", "tokenizers", "huggingface_hub",
     "pythonnet", "clr_loader", "certifi", "tzdata",
     "uvicorn", "aiogram", "cv2",
@@ -90,6 +90,8 @@ def compile_nuitka_standalone(build_root: Path) -> Path:
     cmd: list[str] = [
         sys.executable, "-m", "nuitka",
         "--standalone",
+        "--enable-plugin=pyside6",
+        "--include-qt-plugins=qml,multimedia",
         "--assume-yes-for-downloads",
         "--lto=no",
         "--jobs=4",
@@ -160,6 +162,12 @@ def _copy_clean_assets(dist_bundle: Path, web_dist: Path) -> None:
         REPO_ROOT / "assets" / "models" / "yunet.onnx": dist_bundle / "assets" / "models" / "yunet.onnx",
         REPO_ROOT / "assets" / "fonts" / "Montserrat-ExtraBold.ttf": dist_bundle / "assets" / "fonts" / "Montserrat-ExtraBold.ttf",
     }
+    for directory in ("assets", "app/ui"):
+        shutil.copytree(
+            REPO_ROOT / "circle_editor" / directory,
+            dist_bundle / "circle_editor" / directory,
+            dirs_exist_ok=True,
+        )
     for src, dst in assets_map.items():
         if not src.is_file():
             raise RuntimeError(f"Обязательный ассет не найден: {src}")
@@ -192,6 +200,7 @@ def audit_dist_bundle(dist_bundle: Path) -> None:
         dist_bundle / "assets" / "banners" / "demo_banner.png",
         dist_bundle / "assets" / "models" / "yunet.onnx",
         dist_bundle / "assets" / "fonts" / "Montserrat-ExtraBold.ttf",
+        dist_bundle / "circle_editor" / "app" / "ui" / "Main.qml",
     ]
     missing = [str(p) for p in required if not p.is_file()]
     if missing:
@@ -249,7 +258,7 @@ def build_installer(build_root: Path) -> Path:
     if proc.returncode != 0:
         raise RuntimeError(f"ISCC.exe завершился с кодом {proc.returncode}")
 
-    installer_exe = build_root / "installer" / f"boCut_Setup_v{APP_VERSION}.exe"
+    installer_exe = build_root / "installer" / f"boCut_Circle_Setup_v{APP_VERSION}.exe"
     if not installer_exe.is_file():
         raise RuntimeError(f"Установщик не создан: {installer_exe}")
 

@@ -1237,6 +1237,25 @@ def create_app(
         return {"deleted": True}
 
     # ------------------------------------------------------------- settings
+    @app.get("/api/components")
+    def components(check: bool = False) -> dict:
+        from core.component_updates import list_components
+
+        return list_components(check)
+
+    @app.post("/api/components/{name}/{action}")
+    def set_component(name: str, action: str, payload: dict[str, Any]) -> dict:
+        from core.component_updates import change_component, list_components
+        from filelock import Timeout
+
+        try:
+            change_component(name, action, str(payload.get("version", "")))
+        except Timeout as exc:
+            raise HTTPException(409, "Этот компонент уже обновляется") from exc
+        except Exception as exc:
+            raise HTTPException(400, str(exc)) from exc
+        return list_components()
+
     @app.get("/api/settings")
     def get_settings() -> dict:
         return {"settings": get_masked_settings()}

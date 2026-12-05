@@ -49,6 +49,7 @@ interface Props {
   onRenameProject: (title: string) => Promise<void>;
   onRerenderClip: (clipId: string) => void;
   onEditClip: (clip: Clip) => void;
+  onOpenCircleEditor: (path: string) => void;
   onRevealClip: (mp4Path: string) => void;
   onPublishClip: (clip: Clip) => void;
   selectedBatchIds: string[];
@@ -131,6 +132,7 @@ export const ClipsGrid: React.FC<Props> = ({
   onRenameProject,
   onRerenderClip,
   onEditClip,
+  onOpenCircleEditor,
   onRevealClip,
   onPublishClip,
   selectedBatchIds,
@@ -1145,6 +1147,14 @@ export const ClipsGrid: React.FC<Props> = ({
                         title="Перерендерить с текущими настройками"
                       >
                         <RefreshCw className={`w-3 h-3 ${clip.status === "rendering" ? "animate-spin" : ""}`} />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={clip.status !== "ready" || !clip.mp4_path}
+                        onClick={() => onOpenCircleEditor(clip.mp4_path)}
+                        className="rounded-lg border border-[#232838] bg-[#1C2130] px-2 py-1.5 text-[11px] text-slate-200 hover:bg-[#252C40] disabled:opacity-40"
+                      >
+                        В кружочек
                       </button>
                       <button
                         type="button"

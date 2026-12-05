@@ -109,6 +109,18 @@ class StudioApi:
             subprocess.Popen(["xdg-open", str(target.parent)])
         return True
 
+    def open_circle_editor(self, source: str = "") -> None:
+        cmd = [sys.executable]
+        if not runtime.is_frozen():
+            cmd += ["-m", "studio.desktop"]
+        cmd.append("--circle-editor")
+        if source:
+            target = Path(source)
+            if not target.is_absolute() or not target.is_file():
+                raise ValueError("Видео недоступно")
+            cmd += ["--source", str(target)]
+        subprocess.Popen(cmd, cwd=runtime.app_dir(), **runtime.subprocess_hidden_kwargs())
+
     def open_youtube_login(self) -> dict:
         return launch_youtube_login_process()
 
@@ -526,6 +538,11 @@ def _run_doctor() -> int:
 
 
 def main() -> None:
+    if sys.argv[1:2] == ["--circle-editor"]:
+        from circle_editor.app.main import main as circle_main
+
+        del sys.argv[1]
+        raise SystemExit(circle_main())
     if "--doctor" in sys.argv[1:]:
         raise SystemExit(_run_doctor())
 
@@ -648,7 +665,7 @@ def main() -> None:
         icon = runtime.icon_path()
 
         window = webview.create_window(
-            f"boCut Studio v{runtime.APP_VERSION}",
+            f"boCut Circle Studio v{runtime.APP_VERSION}",
             url=target_url,
             js_api=js_api,
             width=1440,

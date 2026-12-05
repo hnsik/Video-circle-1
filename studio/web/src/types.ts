@@ -376,6 +376,7 @@ declare global {
   interface Window {
     pywebview?: {
       api?: {
+        open_circle_editor: (source: string) => Promise<void>;
         pick_video: () => Promise<string | null>;
         pick_folder: () => Promise<string | null>;
         pick_file: (title?: string) => Promise<string | null>;

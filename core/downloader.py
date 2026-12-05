@@ -537,16 +537,19 @@ def _run_ytdlp_cli(
 
 
 _cached_ytdlp_version: str | None = None
+_cached_ytdlp_executable: str | None = None
 
 
 def get_ytdlp_version(force_refresh: bool = False) -> str:
-    global _cached_ytdlp_version
-    if _cached_ytdlp_version and not force_refresh:
+    global _cached_ytdlp_version, _cached_ytdlp_executable
+
+    exe = paths.find_ytdlp() if _uses_ytdlp_cli() else None
+    if _cached_ytdlp_version and not force_refresh and exe == _cached_ytdlp_executable:
         return _cached_ytdlp_version
-    if runtime.is_frozen():
+    _cached_ytdlp_executable = exe
+    if _uses_ytdlp_cli():
         from core import paths
 
-        exe = paths.find_ytdlp()
         if not exe:
             return ""
         from utils.system_check import run_hidden
@@ -605,9 +608,19 @@ def _download_ytdlp_exe_to_user_bin() -> str:
                 pass
 
 
+def _uses_ytdlp_cli() -> bool:
+    from core.component_updates import managed_binary
+
+    return runtime.is_frozen() or bool(managed_binary("yt-dlp"))
+
+
 def update_ytdlp_binary() -> str:
     global _cached_ytdlp_version
 
+    from core.component_updates import managed_binary
+
+    if managed_binary("yt-dlp"):
+        raise RuntimeError("Используйте раздел «Обновления компонентов» в настройках")
     if runtime.is_frozen():
         ver = _download_ytdlp_exe_to_user_bin()
         _cached_ytdlp_version = ver
@@ -746,7 +759,7 @@ def download_video(
         log(f"Прокси: {options['proxy']}")
     log(f"Скачивание: {url}")
 
-    if runtime.is_frozen():
+    if _uses_ytdlp_cli():
         ytdlp_exe = _require_ytdlp_exe()
 
         def _frozen_attempt(opts_run: dict) -> Path:
@@ -919,7 +932,7 @@ def _extract_with_retries(url: str, options: dict, log, cancel_event, progress=N
                           register_process: Callable[[subprocess.Popen], None] | None = None,
                           unregister_process: Callable[[subprocess.Popen], None] | None = None):
     """Перебор клиентов + переподключение при зависании скорости + автообход YouTube."""
-    if runtime.is_frozen():
+    if _uses_ytdlp_cli():
         ytdlp_exe = _require_ytdlp_exe()
 
         def _frozen_extract(opts_run: dict):
@@ -1098,7 +1111,7 @@ def download_sections(
             continue
         options = _base_options(ffmpeg_location, str(temp_dir / f"section_{i:03d}.%(ext)s"), log)
         options["format"] = format_for_quality(max_quality)
-        if not runtime.is_frozen():
+        if not _uses_ytdlp_cli():
             from yt_dlp.utils import download_range_func
             options["download_ranges"] = download_range_func(None, [(start, end)])
         options["force_keyframes_at_cuts"] = True
@@ -1137,7 +1150,7 @@ def probe_media_metadata(url: str, timeout: float = 8.0) -> dict:
         "socket_timeout": max(3, int(round(timeout))),
     })
     try:
-        if runtime.is_frozen():
+        if _uses_ytdlp_cli():
             from utils.system_check import run_hidden
 
             exe = runtime.find_ytdlp()
@@ -1264,7 +1277,7 @@ def _probe_video_source(url: str, log) -> dict:
     })
     last_err = ""
 
-    if runtime.is_frozen():
+    if _uses_ytdlp_cli():
         from utils.system_check import run_hidden
 
         ytdlp_exe = _require_ytdlp_exe()

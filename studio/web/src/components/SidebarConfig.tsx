@@ -1,5 +1,7 @@
 import React, { useRef, useState } from "react";
+import crown from "../assets/crown.png";
 import {
+  Circle,
   ChevronDown,
   ChevronRight,
   Crosshair,
@@ -37,6 +39,8 @@ export type NavTab = "studio" | "projects" | "streamers" | "settings";
 
 interface Props {
   tab: NavTab;
+  onOpenCircleEditor: () => void;
+  circleError: string;
   onTabChange: (t: NavTab) => void;
   config: StudioConfig;
   onChange: (patch: Partial<StudioConfig>) => void;
@@ -90,6 +94,8 @@ function Accordion({
 export const SidebarConfig: React.FC<Props> = ({
   tab,
   onTabChange,
+  onOpenCircleEditor,
+  circleError,
   config,
   onChange,
   assets,
@@ -134,11 +140,9 @@ export const SidebarConfig: React.FC<Props> = ({
       <div className="p-3 border-b border-[#232838] space-y-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-violet-600 flex items-center justify-center font-bold text-sm text-white shadow-lg shadow-violet-950/50">
-              ▶
-            </div>
+            <img src={crown} alt="" className="h-8 w-8 shrink-0" />
             <div>
-              <div className="text-sm font-bold tracking-tight text-white leading-none">boCut Studio</div>
+              <div className="text-sm font-bold tracking-tight text-white leading-none">boCut Circle Studio</div>
               <div className="text-[11px] text-slate-400 mt-0.5">Pro Video Editor 9:16</div>
             </div>
           </div>
@@ -178,6 +182,15 @@ export const SidebarConfig: React.FC<Props> = ({
             </button>
           ))}
         </nav>
+        <button
+          type="button"
+          onClick={onOpenCircleEditor}
+          className="flex w-full items-center justify-center gap-2 rounded-lg border border-violet-500/40 bg-violet-600/15 py-2 text-xs font-medium text-violet-100 hover:bg-violet-600/30"
+        >
+          <Circle className="h-3.5 w-3.5" />
+          Видеокружочки
+        </button>
+        {circleError && <p role="alert" className="text-xs text-rose-300">{circleError}</p>}
       </div>
 
       {/* Studio Accordions */}
