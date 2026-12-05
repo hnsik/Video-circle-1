@@ -54,6 +54,7 @@ jobs:
           tag="${BASH_REMATCH[1]}"
           update="boCut_Circle_Update_$tag.zip"
           test -f "$update"
+          sed -i 's/\r$//' SHA256SUMS.txt
           test "$(wc -l < SHA256SUMS.txt)" = 2
           grep -Eq "^[0-9a-f]{64}  ${installer//./\\.}$" SHA256SUMS.txt
           grep -Eq "^[0-9a-f]{64}  ${update//./\\.}$" SHA256SUMS.txt
