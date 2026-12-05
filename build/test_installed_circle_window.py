@@ -21,7 +21,7 @@ def main() -> None:
     def find_editor(hwnd, _):
         title = ctypes.create_unicode_buffer(256)
         user32.GetWindowTextW(hwnd, title, len(title))
-        if title.value == "Video Circle Studio" and user32.IsWindowVisible(hwnd):
+        if title.value.startswith("Video Circle Studio") and user32.IsWindowVisible(hwnd):
             observed.append(hwnd)
         return True
 
