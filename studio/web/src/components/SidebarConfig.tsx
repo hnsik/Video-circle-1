@@ -184,7 +184,7 @@ export const SidebarConfig: React.FC<Props> = ({
         </nav>
         <button
           type="button"
-          onClick={onOpenCircleEditor}
+          onClick={() => onOpenCircleEditor()}
           className="flex w-full items-center justify-center gap-2 rounded-lg border border-violet-500/40 bg-violet-600/15 py-2 text-xs font-medium text-violet-100 hover:bg-violet-600/30"
         >
           <Circle className="h-3.5 w-3.5" />
