@@ -109,6 +109,19 @@ class StudioApi:
             subprocess.Popen(["xdg-open", str(target.parent)])
         return True
 
+    def check_app_update(self) -> dict:
+        from core import app_updates
+
+        return app_updates.check()
+
+    def install_app_update(self, version: str) -> None:
+        from core import app_updates
+
+        if self._window is None:
+            raise RuntimeError("Окно приложения недоступно")
+        app_updates.stage_update(version)
+        self._window.destroy()
+
     def open_circle_editor(self, source: str = "") -> None:
         cmd = [sys.executable]
         if not runtime.is_frozen():

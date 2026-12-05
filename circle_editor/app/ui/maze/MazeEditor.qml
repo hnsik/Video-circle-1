@@ -114,6 +114,7 @@ ApplicationWindow {
                     ScrollView{id:inspector;Layout.fillWidth:true;Layout.fillHeight:true;contentWidth:availableWidth;clip:true
                         Column{width:inspector.availableWidth;spacing:8
                             Column{width:parent.width;spacing:7;visible:editor.tab===0 && editor.group==="global"
+                                Act{text:"По центру кадра";onClicked:studio.centerLayer("maze")}
                                 Repeater{model:[["X, % кадра","x",-200,200,100],["Y, % кадра","y",-200,200,100],["Размер лабиринта, % ширины кадра","width",2,300,100],["Поворот, °","rotation",-360,360,1],["Непрозрачность, %","opacity",0,100,100]]
                                     delegate:Num{required property var modelData;caption:modelData[0];val:editor.cfg[modelData[1]];lo:modelData[2];hi:modelData[3];factor:modelData[4];onEdited:n=>editor.globalValue(modelData[1],n)}}
                                 Choice{width:parent.width;model:["Под видеокружком","Над видеокружком","Поверх всех слоёв"];currentIndex:["under","above","top"].indexOf(editor.cfg.order);onActivated:editor.globalValue("order",["under","above","top"][currentIndex])}

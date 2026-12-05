@@ -9,8 +9,10 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from PySide6.QtCore import QCoreApplication,QObject,Property,Signal,Slot,QUrl,Qt,QTimer
 from PySide6.QtGui import QDesktopServices
+from core.font_catalog import available_fonts
+from circle_editor.app.core.layers import centered_text_origin
 from circle_editor.app.core.model import BANNER, CIRCLE, PAN, TEXT, circle_for_source, clean, preset
-from circle_editor.app.core.safe_zone import BOUNDS, bounds, place
+from circle_editor.app.core.safe_zone import BOUNDS, bounds, geometry as banner_geometry, place
 from circle_editor.app.core.media import inspect
 from circle_editor.app.core.engine import render,materials,reserve,Cancelled
 from circle_editor.app.database.storage import Storage
@@ -59,6 +61,10 @@ class Controller(QObject):
         self.names=[n for n, in self.db.execute('SELECT name FROM projects ORDER BY name')]
         self.presets=[dict(kind=k,name=n) for k,n in self.db.execute('SELECT kind,name FROM presets ORDER BY kind,name')]
         self.changed.emit()
+    @Property('QVariantList', constant=True)
+    def fontNames(self):
+        return available_fonts()
+
     @Property('QVariantMap',notify=changed)
     def state(self):
         return {**self.s, "circle": circle_for_source(self.s, self.s["selected"])}
@@ -127,6 +133,27 @@ class Controller(QObject):
         meta=next((m for m in self.library['banner'] if m['path']==b['path']),None)
         if meta:
             place(b,meta,horizontal,(1. if b['zone'].endswith('-1') else 0.) if vertical is None else vertical)
+
+    @Slot(str)
+    def centerLayer(self, layer):
+        state = copy.deepcopy(self.s)
+        if layer.startswith("text"):
+            text = state["texts"][int(layer[4:])]
+            text["x"], text["y"] = centered_text_origin(text)
+        else:
+            item = state[layer]
+            if layer == "banner":
+                meta = next((record for record in self.library["banner"] if record["path"] == item["path"]), None)
+                if not meta:
+                    self.message.emit("Сначала добавьте видеобаннер.")
+                    return
+                width, height = banner_geometry(item, meta)
+                item["autoZone"] = False
+            else:
+                width = item["diameter"] if layer == "circle" else item["width"]
+                height = width * 9 / 16
+            item.update(x=(1 - width) / 2, y=(1 - height) / 2)
+        self.geometryCommit(state)
 
     @Slot(str)
     def alignBanner(self,alignment):

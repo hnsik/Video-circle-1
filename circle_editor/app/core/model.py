@@ -1,6 +1,7 @@
 """Project schema. All layer positions use fractions of the finished frame."""
 from pathlib import Path
 from core import runtime
+from core.font_catalog import BUNDLED, OPTIONAL
 import math
 import copy
 import re
@@ -8,8 +9,7 @@ from circle_editor.app.core.safe_zone import BOUNDS
 from circle_editor.app.modules.circle_maze.models import default_config,validate as validate_maze
 
 ROOT = runtime.app_dir() / "circle_editor"
-FONTS = {"Roboto": "roboto", "Montserrat": "montserrat", "Noto Sans": "notosans",
-         "PT Sans": "ptsans", "Oswald": "oswald"}
+FONTS = {*BUNDLED, *OPTIONAL}
 PAN = dict(panX=0., panY=0.)
 CIRCLE = dict(x=.18, y=.20, diameter=.64, zoom=1., panX=0., panY=0., fade=.75,
               fit="fill", matte="#000000", stroke=0., color="#ffffff", outside=False)

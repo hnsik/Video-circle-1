@@ -160,11 +160,12 @@ def _copy_clean_assets(dist_bundle: Path, web_dist: Path) -> None:
 
     assets_map = {
         REPO_ROOT / "LICENSE": dist_bundle / "LICENSE",
+        REPO_ROOT / "build" / "apply_update.ps1": dist_bundle / "apply_update.ps1",
         REPO_ROOT / "assets" / "icon.ico": dist_bundle / "assets" / "icon.ico",
         REPO_ROOT / "assets" / "banners" / "demo_banner.png": dist_bundle / "assets" / "banners" / "demo_banner.png",
         REPO_ROOT / "assets" / "models" / "yunet.onnx": dist_bundle / "assets" / "models" / "yunet.onnx",
-        REPO_ROOT / "assets" / "fonts" / "Montserrat-ExtraBold.ttf": dist_bundle / "assets" / "fonts" / "Montserrat-ExtraBold.ttf",
     }
+    shutil.copytree(REPO_ROOT / "assets" / "fonts", dist_bundle / "assets" / "fonts", dirs_exist_ok=True)
     for directory in ("assets", "app/ui"):
         shutil.copytree(
             REPO_ROOT / "circle_editor" / directory,

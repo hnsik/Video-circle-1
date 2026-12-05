@@ -11,6 +11,44 @@ export function ComponentUpdates({
   appVersion?: string;
   onChanged: () => Promise<void>;
 }) {
+  const [appRelease, setAppRelease] = useState("");
+  const [appMessage, setAppMessage] = useState("");
+  const [appBusy, setAppBusy] = useState(false);
+
+  async function checkApp() {
+    const bridge = window.pywebview?.api;
+    if (!bridge?.check_app_update) {
+      setAppMessage("Автообновление доступно из Windows-приложения.");
+      return;
+    }
+    setAppBusy(true);
+    setAppRelease("");
+    setAppMessage("Проверяем GitHub Releases…");
+    try {
+      const update = await bridge.check_app_update();
+      setAppRelease(update.available);
+      setAppMessage(update.available ? `Доступна версия ${update.available}`
+        : update.supported ? "Более новой версии нет." : "Автообновление доступно в собранной Windows-версии.");
+    } catch (reason) {
+      setAppMessage(reason instanceof Error ? reason.message : String(reason));
+    } finally {
+      setAppBusy(false);
+    }
+  }
+
+  async function installApp() {
+    const bridge = window.pywebview?.api;
+    if (!bridge?.install_app_update) return;
+    setAppBusy(true);
+    setAppMessage("Скачиваем и проверяем обновление. После установки приложение перезапустится.");
+    try {
+      await bridge.install_app_update(appRelease);
+    } catch (reason) {
+      setAppMessage(reason instanceof Error ? reason.message : String(reason));
+      setAppBusy(false);
+    }
+  }
+
   const [status, setStatus] = useState<ComponentStatus | null>(null);
   const [busy, setBusy] = useState("");
   const [message, setMessage] = useState("");
@@ -65,10 +103,18 @@ export function ComponentUpdates({
         </a>
       </div>
       {appVersion && <p className="text-xs text-slate-400">Установлена версия {appVersion}</p>}
-      <p className="text-xs text-slate-400">
-        На GitHub войдите в аккаунт, скачайте ZIP обновления, распакуйте его в новую папку
-        и запустите boCut.exe. Закройте старую версию перед запуском новой.
-      </p>
+      <div className="flex flex-wrap gap-2">
+        <button type="button" className={BUTTON} disabled={appBusy} onClick={checkApp}>
+          Проверить версию приложения
+        </button>
+        {appRelease && (
+          <button type="button" className={BUTTON} disabled={appBusy} onClick={installApp}>
+            Скачать и установить {appRelease}
+          </button>
+        )}
+      </div>
+      {appRelease && <p className="text-xs text-slate-400">Перед установкой завершите обработку видео и закройте отдельное окно редактора кружочков.</p>}
+      {appMessage && <p role="status" className="text-xs text-slate-300">{appMessage}</p>}
     </section>
     <section className="rounded-xl border border-[#232838] bg-[#151821] p-4 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">

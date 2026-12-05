@@ -12,6 +12,7 @@ Column {
     Column{
         visible:win.selectedLayer==="maze";width:parent.width;spacing:8
         Label{text:"Circle Maze";color:win.ink;font.pixelSize:19;font.bold:true}
+        Act{text:"По центру кадра";onClicked:studio.centerLayer("maze")}
         Act{text:"Открыть редактор";primary:true;onClicked:win.openMaze()}
         CheckBox{text:"Включить в ролик";checked:studio.state.maze.enabled;onClicked:maze.setValue("global",0,"enabled",checked)}
     }
@@ -21,6 +22,7 @@ Column {
         Num{caption:"X, % кадра";val:p.c.x;factor:100;lo:-100;onEdited:n=>p.put("x",n)}
         Num{caption:"Y, % кадра";val:p.c.y;factor:100;lo:-100;onEdited:n=>p.put("y",n)}
         Num{caption:"Диаметр, % ширины";val:p.c.diameter;factor:100;lo:4;onEdited:n=>p.put("diameter",n)}
+        Act{text:"По центру кадра";onClicked:studio.centerLayer("circle")}
         Row{spacing:5;Act{text:"Центр X";onClicked:p.put("x",(1-p.c.diameter)/2)} Act{text:"Центр Y";onClicked:p.put("y",(1-p.c.diameter*9/16)/2)}}
         CheckBox{text:"Разрешить выход за кадр";checked:p.c.outside;onClicked:p.put("outside",checked)}
         Num{caption:"Появление, с";val:p.c.fade;lo:.5;hi:1;onEdited:n=>p.put("fade",n)}
@@ -45,6 +47,7 @@ Column {
     Column{
         visible:win.selectedLayer==="banner";width:parent.width;spacing:7
         Label{text:"Видеобаннер";font.pixelSize:19;font.bold:true;color:win.ink}
+        Act{text:"По центру кадра";enabled:!!p.b.path;onClicked:studio.centerLayer("banner")}
         CheckBox{text:"Включить баннер";checked:p.b.enabled;onClicked:p.put("enabled",checked)}
         Repeater{
             model:[["Положение X, %","x",-100,100,100],["Положение Y, %","y",-100,100,100],["Ширина, %","width",2,200,100],["Поворот, °","rotation",-180,180,1],["Прозрачность, %","opacity",0,100,100],["Порог ключа, %","similarity",1,100,100],["Мягкость, %","softness",0,100,100],["Обрезать слева, %","left",0,48,100],["Справа, %","right",0,48,100],["Сверху, %","top",0,48,100],["Снизу, %","bottom",0,48,100]]
@@ -87,10 +90,11 @@ Column {
     Column{
         visible:p.idx>=0 && p.t.value!==undefined;width:parent.width;spacing:8
         Label{text:"Надпись";font.pixelSize:19;font.bold:true;color:win.ink}
+        Act{text:"По центру кадра";enabled:p.idx>=0 && !!p.t.value;onClicked:studio.centerLayer(win.selectedLayer)}
         TextArea{width:parent.width;placeholderText:"Введите текст";text:p.t.value||"";wrapMode:TextEdit.Wrap;color:win.ink
             onActiveFocusChanged:if(!activeFocus && p.idx>=0 && text!==p.t.value)p.put("value",text)
             background:Rectangle{color:win.tile;radius:8}}
-        ComboBox{width:parent.width;model:["Roboto","Montserrat","Noto Sans","PT Sans","Oswald"];currentIndex:model.indexOf(p.t.font);font.family:p.t.font||"Roboto";onActivated:p.put("font",currentText)
+        ComboBox{width:parent.width;model:studio.fontNames;currentIndex:model.indexOf(p.t.font);font.family:p.t.font||"Roboto";onActivated:p.put("font",currentText)
             delegate:ItemDelegate{required property string modelData;width:parent.width;text:modelData;font.family:modelData}}
         ComboBox{width:parent.width;model:["По левому краю","По центру","По правому краю"];currentIndex:["left","center","right"].indexOf(p.t.align);onActivated:p.put("align",["left","center","right"][currentIndex])}
         Repeater{model:[["Размер, px","size",10,250,1],["Ширина, %","width",5,100,100],["X, %","x",-100,100,100],["Y, %","y",-100,100,100],["Обводка, px","stroke",0,20,1],["Прозрачность, %","opacity",0,100,100]]

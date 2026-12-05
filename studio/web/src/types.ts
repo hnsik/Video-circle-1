@@ -376,6 +376,8 @@ declare global {
   interface Window {
     pywebview?: {
       api?: {
+        check_app_update: () => Promise<{ supported: boolean; current: string; available: string }>;
+        install_app_update: (version: string) => Promise<void>;
         open_circle_editor: (source: string) => Promise<void>;
         pick_video: () => Promise<string | null>;
         pick_folder: () => Promise<string | null>;

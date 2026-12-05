@@ -120,8 +120,7 @@ def _build_clip_ass(
 
     fonts_dir: Path | None = None
     font = job_cfg.sub_font or ("Montserrat ExtraBold" if job_cfg.sub_style == "Караоке" else "Arial")
-    if font == "Montserrat ExtraBold":
-        fonts_dir = PROJECT_ROOT / "assets" / "fonts"
+    fonts_dir = runtime.fonts_dir()
 
     words = [
         transcriber.Word(

@@ -60,7 +60,7 @@ def main() -> int:
     QQuickStyle.setStyle("Basic")
     qmlRegisterType(Disc, "Studio.Editor", 1, 0, "Disc")
     qmlRegisterType(MazeView, "Studio.Maze", 1, 0, "MazeView")
-    for font in (ROOT / "assets" / "fonts").glob("*.ttf"):
+    for font in runtime.fonts_dir().glob("*.ttf"):
         QFontDatabase.addApplicationFont(str(font))
 
     bridge = Controller(root)

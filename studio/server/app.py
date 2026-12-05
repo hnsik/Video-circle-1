@@ -23,6 +23,7 @@ from pydantic import BaseModel, Field
 
 from core import ai, downloader, hardware, paths, publisher, retention_bg, runtime, splitter, webcam_detect, youtube_auth
 from core.transcriber import KARAOKE_ACCENTS, SUBTITLE_FONTS
+from core.font_catalog import available_fonts
 from studio.server import auth as server_auth
 from studio.server import scheduler, streamers
 from studio.server.config_bridge import (
@@ -1210,7 +1211,7 @@ def create_app(
     def list_assets() -> dict:
         return {
             "banners": paths.scan_banners(),
-            "fonts": list(SUBTITLE_FONTS),
+            "fonts": list(dict.fromkeys([*SUBTITLE_FONTS, *available_fonts()])),
             "accents": [{"name": k, "hex": f"#{v}"} for k, v in KARAOKE_ACCENTS.items()],
             "retention_presets": retention_bg.list_retention_presets(),
             "retention_preview_version": retention_bg.RETENTION_PREVIEW_VERSION,
