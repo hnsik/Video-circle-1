@@ -4,7 +4,13 @@ import { api, type ComponentStatus } from "../api";
 const BUTTON =
   "rounded-lg border border-[#343B50] px-3 py-1.5 text-xs text-slate-200 hover:bg-[#252C40] disabled:opacity-50";
 
-export function ComponentUpdates({ onChanged }: { onChanged: () => Promise<void> }) {
+export function ComponentUpdates({
+  appVersion,
+  onChanged,
+}: {
+  appVersion?: string;
+  onChanged: () => Promise<void>;
+}) {
   const [status, setStatus] = useState<ComponentStatus | null>(null);
   const [busy, setBusy] = useState("");
   const [message, setMessage] = useState("");
@@ -49,6 +55,21 @@ export function ComponentUpdates({ onChanged }: { onChanged: () => Promise<void>
   }
 
   return (
+    <>
+    <section className="rounded-xl border border-[#232838] bg-[#151821] p-4 space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-sm font-semibold text-white">Обновление приложения</h2>
+        <a href="https://github.com/hnsik/Video-circle-1/releases"
+          target="_blank" rel="noopener noreferrer" className={BUTTON}>
+          Скачать обновление на GitHub
+        </a>
+      </div>
+      {appVersion && <p className="text-xs text-slate-400">Установлена версия {appVersion}</p>}
+      <p className="text-xs text-slate-400">
+        На GitHub войдите в аккаунт, скачайте ZIP обновления, распакуйте его в новую папку
+        и запустите boCut.exe. Закройте старую версию перед запуском новой.
+      </p>
+    </section>
     <section className="rounded-xl border border-[#232838] bg-[#151821] p-4 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-sm font-semibold text-white">Обновления компонентов</h2>
@@ -86,5 +107,6 @@ export function ComponentUpdates({ onChanged }: { onChanged: () => Promise<void>
       {(busy || message) && <p role="status" className="text-xs text-slate-300">{busy || message}</p>}
       {error && <p role="alert" className="text-xs text-rose-300">{error}</p>}
     </section>
+    </>
   );
 }

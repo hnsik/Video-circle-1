@@ -5,6 +5,7 @@
 """
 from __future__ import annotations
 
+import argparse
 import hashlib
 import importlib.util
 import json
@@ -263,15 +264,24 @@ def build_installer(build_root: Path) -> Path:
     if not installer_exe.is_file():
         raise RuntimeError(f"Установщик не создан: {installer_exe}")
 
-    h = hashlib.sha256()
-    with installer_exe.open("rb") as fh:
-        for chunk in iter(lambda: fh.read(1024 * 1024), b""):
-            h.update(chunk)
-    sha_file = build_root / "installer" / "SHA256SUMS.txt"
-    sha_file.write_text(f"{h.hexdigest()}  {installer_exe.name}\n", encoding="utf-8")
     print(f"[installer] Готово: {installer_exe} ({installer_exe.stat().st_size / (1024 * 1024):.1f} МБ)")
-    print(f"[installer] SHA256: {h.hexdigest()}")
     return installer_exe
+
+
+def build_update_archive(dist_bundle: Path, output_dir: Path) -> Path:
+    base = output_dir / f"boCut_Circle_Update_v{runtime.APP_VERSION}"
+    return Path(shutil.make_archive(str(base), "zip", root_dir=dist_bundle))
+
+
+def write_checksums(artifacts: list[Path]) -> Path:
+    sums_file = artifacts[0].parent / "SHA256SUMS.txt"
+    lines = []
+    for artifact in artifacts:
+        with artifact.open("rb") as handle:
+            digest = hashlib.file_digest(handle, "sha256").hexdigest()
+        lines.append(f"{digest}  {artifact.name}")
+    sums_file.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return sums_file
 
 
 def _wait_project_ready(base_url: str, token: str, pid: str, timeout: float, label: str) -> dict:
@@ -458,6 +468,9 @@ def smoke_test_frozen_exe(dist_bundle: Path, build_root: Path) -> dict:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--package-only", action="store_true", help="Build the update ZIP without Inno Setup")
+    args = parser.parse_args()
     t_total = time.monotonic()
     timings: dict[str, float] = {}
     # Кэши и TEMP/TMP уводим на диск сборки ДО qa_gate.
@@ -485,16 +498,21 @@ def main() -> None:
     timings["smoke"] = time.monotonic() - t0
 
     t0 = time.monotonic()
-    installer = build_installer(build_root)
-    timings["installer"] = time.monotonic() - t0
+    artifacts = []
+    if not args.package_only:
+        artifacts.append(build_installer(build_root))
+    artifacts.append(build_update_archive(dist_bundle, build_root / "installer"))
+    checksums = write_checksums(artifacts)
+    timings["packaging"] = time.monotonic() - t0
 
     print("\n=== Отчёт о сборке boCut v" + runtime.APP_VERSION + " ===")
     for stage, secs in timings.items():
         print(f"  {stage:16s}: {secs:7.1f} с")
     print(f"  {'ИТОГО':16s}: {time.monotonic() - t_total:7.1f} с")
     print(f"  cv2 self-test: {json.dumps(selftest.get('checks', {}), ensure_ascii=False)}")
-    print(f"  Установщик: {installer} ({installer.stat().st_size / (1024 * 1024):.1f} МБ)")
-    sha = (build_root / "installer" / "SHA256SUMS.txt").read_text(encoding="utf-8").strip()
+    for artifact in artifacts:
+        print(f"  {artifact.name} ({artifact.stat().st_size / (1024 * 1024):.1f} МБ)")
+    sha = checksums.read_text(encoding="utf-8").strip()
     print(f"  SHA256SUMS: {sha}")
 
 

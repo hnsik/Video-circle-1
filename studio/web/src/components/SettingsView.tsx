@@ -608,7 +608,7 @@ export const SettingsView: React.FC<Props> = ({ health, onHealthRefresh }) => {
           </div>
         </section>
 
-        <ComponentUpdates onChanged={() => onHealthRefresh(true)} />
+        <ComponentUpdates appVersion={health?.app_version} onChanged={() => onHealthRefresh(true)} />
 
         {/* YouTube */}
         <section className="rounded-xl border border-[#232838] bg-[#151821] p-4 space-y-3">
