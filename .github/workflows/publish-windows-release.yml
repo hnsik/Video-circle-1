@@ -1,0 +1,63 @@
+name: Publish verified Windows release
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Successful Windows installer run ID
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      BUILD_RUN: ${{ inputs.run_id }}
+    steps:
+      - name: Verify the build run
+        id: verify
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$BUILD_RUN" =~ ^[0-9]+$ ]]
+          run="$(gh api "repos/$GH_REPO/actions/runs/$BUILD_RUN")"
+          sha="$(jq -er --arg repo "$GH_REPO" '
+              select(.status == "completed" and .conclusion == "success"
+                     and .path == ".github/workflows/windows-installer.yml"
+                     and .head_branch == "main" and .head_repository.full_name == $repo)
+              | .head_sha' <<< "$run")"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.run_id }}
+          name: boCut-Circle-Studio-Windows-x64
+          path: release
+      - name: Verify SHA-256 and publish
+        working-directory: release
+        shell: bash
+        env:
+          BUILD_SHA: ${{ steps.verify.outputs.sha }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          installers=(boCut_Circle_Setup_v*.exe)
+          [[ ${#installers[@]} = 1 ]]
+          installer="${installers[0]}"
+          [[ "$installer" =~ ^boCut_Circle_Setup_(v[0-9]+\.[0-9]+\.[0-9]+)\.exe$ ]]
+          tag="${BASH_REMATCH[1]}"
+          update="boCut_Circle_Update_$tag.zip"
+          test -f "$update"
+          test "$(wc -l < SHA256SUMS.txt)" = 2
+          grep -Eq "^[0-9a-f]{64}  ${installer//./\\.}$" SHA256SUMS.txt
+          grep -Eq "^[0-9a-f]{64}  ${update//./\\.}$" SHA256SUMS.txt
+          sha256sum --strict --check SHA256SUMS.txt
+          gh release create "$tag" "$installer" "$update" SHA256SUMS.txt \
+            --target "$BUILD_SHA" --title "boCut Circle Studio $tag" \
+            --notes "Windows x64. Setup.exe устанавливает приложение и добавляет ярлык. Update.zip можно запустить после распаковки или установить через автообновление. SHA256SUMS.txt содержит контрольные суммы обоих файлов. Проверенная сборка: https://github.com/$GH_REPO/actions/runs/$BUILD_RUN"
