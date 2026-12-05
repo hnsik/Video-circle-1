@@ -219,7 +219,7 @@ def _copy_clean_assets(dist_bundle: Path, web_dist: Path) -> None:
     print(f"[release] Чистые ассеты и frontend скопированы в {dist_bundle}")
 
 
-def audit_dist_bundle(dist_bundle: Path) -> None:
+def audit_dist_bundle(dist_bundle: Path, *, pyinstaller: bool = False) -> None:
     """Строгий аудит закрытой Nuitka-сборки: нет .py/.pyc/.map/секретов/личных баннеров."""
     required = [
         dist_bundle / "boCut.exe",
@@ -238,6 +238,11 @@ def audit_dist_bundle(dist_bundle: Path) -> None:
     if missing:
         raise RuntimeError(f"В сборке отсутствуют обязательные файлы: {missing}")
 
+    allowed_cv2_source = None
+    if pyinstaller:
+        spec = importlib.util.find_spec("cv2")
+        if spec and spec.origin:
+            allowed_cv2_source = Path(spec.origin).parent
     leaked_source: list[str] = []
     leaked_secrets: list[str] = []
     for p in dist_bundle.rglob("*"):
@@ -245,7 +250,12 @@ def audit_dist_bundle(dist_bundle: Path) -> None:
             continue
         suffix = p.suffix.lower()
         if suffix in (".py", ".pyc", ".pyi", ".map"):
-            leaked_source.append(str(p.relative_to(dist_bundle)))
+            relative = p.relative_to(dist_bundle)
+            if allowed_cv2_source and relative.parts[0] == "cv2" and suffix == ".py":
+                original = allowed_cv2_source.joinpath(*relative.parts[1:])
+                if original.is_file() and original.read_bytes() == p.read_bytes():
+                    continue
+            leaked_source.append(str(relative))
         if p.name.lower() in FORBIDDEN_DIST_NAMES:
             leaked_secrets.append(str(p.relative_to(dist_bundle)))
     if leaked_source:
@@ -523,7 +533,7 @@ def main() -> None:
 
     _copy_vendor_bins(dist_bundle, vendor_bin)
     _copy_clean_assets(dist_bundle, web_dist)
-    audit_dist_bundle(dist_bundle)
+    audit_dist_bundle(dist_bundle, pyinstaller=args.freezer == "pyinstaller")
 
     t0 = time.monotonic()
     selftest = smoke_test_frozen_exe(dist_bundle, build_root)
