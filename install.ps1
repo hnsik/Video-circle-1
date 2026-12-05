@@ -297,7 +297,7 @@ New-Item -ItemType Directory -Force -Path $DataDir | Out-Null
 $marker = @{
     install_dir = $InstallDir
     data_dir    = $DataDir
-    version     = "1.1.4"
+    version     = "1.1.5"
 } | ConvertTo-Json
 [System.IO.File]::WriteAllText((Join-Path $InstallDir ".bocut_install.json"), $marker, (New-Object System.Text.UTF8Encoding $false))
 

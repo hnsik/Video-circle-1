@@ -1,4 +1,4 @@
-﻿; Inno Setup Script для boCut Circle Studio v1.1.4 (закрытая коммерческая/бесплатная Windows-сборка)
+﻿; Inno Setup Script для boCut Circle Studio v1.1.5 (закрытая коммерческая/бесплатная Windows-сборка)
 #ifndef REPO_ROOT
   #define REPO_ROOT ".."
 #endif
@@ -12,7 +12,7 @@
 
 #define MyAppName "boCut Circle Studio"
 #ifndef MyAppVersion
-  #define MyAppVersion "1.1.4"
+  #define MyAppVersion "1.1.5"
 #endif
 #define MyAppPublisher "boCut"
 #define MyAppExeName "boCut.exe"

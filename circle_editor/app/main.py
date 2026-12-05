@@ -37,7 +37,15 @@ def main() -> int:
     parser.add_argument("--source", default="")
     parser.add_argument("--maze", action="store_true")
     parser.add_argument("--smoke", action="store_true")
+    parser.add_argument("--ready-file", type=Path)
     args = parser.parse_args()
+
+    def signal_ready() -> None:
+        if args.ready_file:
+            try:
+                args.ready_file.touch()
+            except FileNotFoundError:
+                pass
     app = QGuiApplication([sys.argv[0]])
     app.setApplicationName("Video Circle Studio")
     app.setOrganizationName("Video Circle Studio")
@@ -48,7 +56,10 @@ def main() -> int:
     lock = QLockFile(str(root / "bocut-circle.lock"))
     lock.setStaleLockTime(0)
     if not lock.tryLock(0):
-        return 0 if _notify_open_editor(socket_key, args.source) else 2
+        if not _notify_open_editor(socket_key, args.source):
+            return 2
+        signal_ready()
+        return 0
 
     server = QLocalServer()
     server.setSocketOptions(QLocalServer.SocketOption.UserAccessOption)
@@ -77,6 +88,8 @@ def main() -> int:
         def show_source(source: str) -> None:
             if window.windowState() == Qt.WindowState.WindowMinimized:
                 window.showNormal()
+            elif not window.isVisible():
+                window.show()
             window.raise_()
             window.requestActivate()
             if source:
@@ -105,8 +118,12 @@ def main() -> int:
 
         server.newConnection.connect(receive_sources)
         QTimer.singleShot(350, bridge.warnMissing)
-        if args.source:
+        def show_main_window() -> None:
             show_source(args.source)
+            if window.isVisible():
+                signal_ready()
+
+        QTimer.singleShot(0, show_main_window)
         if args.maze:
             QTimer.singleShot(400, window.openMaze)
         if args.smoke:

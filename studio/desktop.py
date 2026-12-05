@@ -132,7 +132,28 @@ class StudioApi:
             if not target.is_absolute() or not target.is_file():
                 raise ValueError("Видео недоступно")
             cmd += ["--source", str(target)]
-        subprocess.Popen(cmd, cwd=runtime.app_dir(), **runtime.subprocess_hidden_kwargs())
+        env = dict(os.environ, PYINSTALLER_RESET_ENVIRONMENT="1")
+        # CREATE_NO_WINDOW suppresses a Python console without hiding Qt's top-level window.
+        flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+        log = runtime.logs_dir() / "circle-editor.log"
+        log.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix="bocut-circle-") as scratch:
+            ready = Path(scratch) / "ready"
+            with log.open("ab") as output:
+                process = subprocess.Popen(
+                    [*cmd, "--ready-file", str(ready)], cwd=runtime.app_dir(),
+                    env=env, creationflags=flags, stdout=output, stderr=output,
+                )
+            deadline = time.monotonic() + 20
+            while time.monotonic() < deadline:
+                if ready.is_file():
+                    return
+                if process.poll() is not None:
+                    if ready.is_file():
+                        return
+                    raise RuntimeError(f"Редактор кружочков завершился (код {process.returncode}). Журнал: {log}")
+                time.sleep(0.1)
+            raise RuntimeError(f"Окно кружочков не открылось за 20 секунд. Журнал: {log}")
 
     def open_youtube_login(self) -> dict:
         return launch_youtube_login_process()

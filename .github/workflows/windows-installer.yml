@@ -87,12 +87,8 @@ jobs:
           $process = Start-Process $installers[0].FullName -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/LANG=english', "/DIR=`"$path`"" -Wait -PassThru
           if ($process.ExitCode -ne 0) { throw "Installation failed with exit code $($process.ExitCode)" }
           $env:VCS_DATA = Join-Path $env:RUNNER_TEMP 'installed-circle-data'
-          $process = Start-Process (Join-Path $path 'boCut.exe') -ArgumentList '--circle-editor','--smoke' -PassThru
-          if (-not $process.WaitForExit(90000)) {
-            $process.Kill()
-            throw 'Circle editor smoke test timed out'
-          }
-          if ($process.ExitCode -ne 0) { throw "Circle editor failed with exit code $($process.ExitCode)" }
+          python -m build.test_installed_circle_window (Join-Path $path 'boCut.exe')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           if (-not (Test-Path (Join-Path $env:VCS_DATA 'studio.sqlite3'))) { throw 'Circle editor did not initialize' }
       - name: Scan installer with Microsoft Defender when available
         run: |
