@@ -6,6 +6,10 @@
   #define BUILD_ROOT "E:\narezka_data\release_build"
 #endif
 
+#ifndef DIST_ROOT
+  #define DIST_ROOT BUILD_ROOT + "\dist\desktop.dist"
+#endif
+
 #define MyAppName "boCut Circle Studio"
 #ifndef MyAppVersion
   #define MyAppVersion "1.1.4"
@@ -41,7 +45,7 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
 
 [Files]
-Source: "{#BUILD_ROOT}\dist\desktop.dist\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#DIST_ROOT}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
 Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; IconFilename: "{app}\assets\icon.ico"

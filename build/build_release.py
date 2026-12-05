@@ -280,7 +280,7 @@ def find_iscc() -> Path:
     raise FileNotFoundError("Не найден ISCC.exe (Inno Setup 6)")
 
 
-def build_installer(build_root: Path) -> Path:
+def build_installer(build_root: Path, dist_bundle: Path | None = None) -> Path:
     from core.runtime import APP_VERSION
 
     iscc = find_iscc()
@@ -288,6 +288,7 @@ def build_installer(build_root: Path) -> Path:
     cmd = [
         str(iscc),
         f"/DBUILD_ROOT={build_root}",
+        f"/DDIST_ROOT={dist_bundle or build_root / 'dist' / 'desktop.dist'}",
         f"/DREPO_ROOT={REPO_ROOT}",
         f"/DMyAppVersion={APP_VERSION}",
         str(iss),
@@ -539,7 +540,7 @@ def main() -> None:
     t0 = time.monotonic()
     artifacts = []
     if not args.package_only:
-        artifacts.append(build_installer(build_root))
+        artifacts.append(build_installer(build_root, dist_bundle))
     artifacts.append(build_update_archive(dist_bundle, build_root / "installer"))
     checksums = write_checksums(artifacts)
     timings["packaging"] = time.monotonic() - t0
