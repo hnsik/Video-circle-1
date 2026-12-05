@@ -165,13 +165,4 @@ cd studio/web; npm install; npx tsc --noEmit; npm run build   # фронтенд
 
 Собранный `studio/web/dist/` хранится в репозитории, чтобы пользователи ставили boCut **без Node.js**. Аудит открытой публикации: `uv run python scripts/audit_public_export.py`.
 
----
 
-## Лицензия
-
-**GNU GPL v3.0** (см. [`LICENSE`](LICENSE)) — код открыт, но его нельзя закрыть и перепродавать.
-
-## Ссылки
-
-- Telegram: https://t.me/bo_cut
-- GitHub: https://github.com/JAGUARWR/boCut_
