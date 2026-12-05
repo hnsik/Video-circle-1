@@ -159,6 +159,7 @@ def _copy_clean_assets(dist_bundle: Path, web_dist: Path) -> None:
             shutil.copy2(item, dest)
 
     assets_map = {
+        REPO_ROOT / "LICENSE": dist_bundle / "LICENSE",
         REPO_ROOT / "assets" / "icon.ico": dist_bundle / "assets" / "icon.ico",
         REPO_ROOT / "assets" / "banners" / "demo_banner.png": dist_bundle / "assets" / "banners" / "demo_banner.png",
         REPO_ROOT / "assets" / "models" / "yunet.onnx": dist_bundle / "assets" / "models" / "yunet.onnx",

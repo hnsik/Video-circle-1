@@ -543,7 +543,7 @@ _cached_ytdlp_executable: str | None = None
 def get_ytdlp_version(force_refresh: bool = False) -> str:
     global _cached_ytdlp_version, _cached_ytdlp_executable
 
-    exe = paths.find_ytdlp() if _uses_ytdlp_cli() else None
+    exe = runtime.find_ytdlp() if _uses_ytdlp_cli() else None
     if _cached_ytdlp_version and not force_refresh and exe == _cached_ytdlp_executable:
         return _cached_ytdlp_version
     _cached_ytdlp_executable = exe

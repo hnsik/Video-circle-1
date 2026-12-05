@@ -62,6 +62,7 @@ jobs:
           Expand-Archive $deno (Join-Path $tools 'deno')
           Expand-Archive $ffmpeg (Join-Path $tools 'ffmpeg')
           Copy-Item $yt $bin
+          $bin >> $env:GITHUB_PATH
           foreach ($name in 'deno.exe', 'ffmpeg.exe', 'ffprobe.exe') {
             $matches = @(Get-ChildItem $tools -Filter $name -Recurse -File)
             if ($matches.Count -ne 1) { throw "Expected exactly one $name" }
