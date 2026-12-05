@@ -206,16 +206,13 @@ def _copy_clean_assets(dist_bundle: Path, web_dist: Path) -> None:
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(src, dst)
 
-    # Локальная копия haar-каскада как fallback для отказоустойчивого детектора лиц.
-    try:
-        import cv2
+    # Use the same cascade shipped with the OpenCV wheel in both frozen layouts.
+    import cv2
 
-        haar_src = Path(cv2.data.haarcascades) / "haarcascade_frontalface_default.xml"
-        if haar_src.is_file():
-            haar_dst = dist_bundle / "assets" / "models" / "haarcascade_frontalface_default.xml"
-            shutil.copy2(haar_src, haar_dst)
-    except Exception:
-        pass
+    haar_src = Path(cv2.data.haarcascades) / "haarcascade_frontalface_default.xml"
+    if not haar_src.is_file():
+        raise RuntimeError(f"В OpenCV wheel отсутствует каскад: {haar_src}")
+    shutil.copy2(haar_src, dist_bundle / "assets" / "models" / haar_src.name)
     print(f"[release] Чистые ассеты и frontend скопированы в {dist_bundle}")
 
 
@@ -268,7 +265,7 @@ def audit_dist_bundle(dist_bundle: Path, *, pyinstaller: bool = False) -> None:
                 if p.is_file() and p.suffix.lower() in (".mp4", ".gif", ".mov", ".webm")]
     if personal:
         raise RuntimeError(f"Личные видеобаннеры в сборке: {personal}")
-    print(f"[audit] Закрытый Nuitka-бандл чист (0 .py/.pyc/.map/секретов): {dist_bundle}")
+    print(f"[audit] Бандл содержит только ожидаемые ресурсы и библиотеки: {dist_bundle}")
 
 
 def find_iscc() -> Path:

@@ -432,10 +432,11 @@ def _run_self_test_runtime() -> dict:
         report["cv2_version"] = cv2.__version__
         for attr in ("CascadeClassifier", "VideoCapture", "circle", "GaussianBlur"):
             checks[f"cv2.{attr}"] = hasattr(cv2, attr)
-        xml = os.path.join(cv2.data.haarcascades, "haarcascade_frontalface_default.xml")
-        checks["cv2.cascade_xml_exists"] = os.path.isfile(xml)
-        cascade = cv2.CascadeClassifier(xml)
-        checks["cv2.cascade_loaded"] = not cascade.empty()
+        from core.reframe import _haar_xml_path
+
+        xml = _haar_xml_path()
+        checks["cv2.cascade_xml_exists"] = xml is not None
+        checks["cv2.cascade_loaded"] = xml is not None and not cv2.CascadeClassifier(str(xml)).empty()
         frame = np.zeros((64, 64, 3), dtype=np.uint8)
         cv2.circle(frame, (32, 32), 8, (255, 255, 255), -1)
         blur = cv2.GaussianBlur(frame, (5, 5), 0)
