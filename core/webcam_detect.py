@@ -9,6 +9,7 @@
 from __future__ import annotations
 
 import math
+import os
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -441,13 +442,17 @@ def detect_webcam_with_fallback(
     log: Callable[[str], None] | None = None,
     cancel_event=None,
 ) -> dict | None:
-    """Сначала локальный поиск (OpenCV + YuNet), при None и наличии ключа — Qwen-VL."""
+    """Сначала локальный поиск (OpenCV + YuNet), облачный fallback требует явного разрешения."""
     log = log or (lambda _msg: None)
     local = detect_webcam_local(frames)
     if local is not None:
         log(f"Авто-вебка найдена локально ({local['method']}): "
             f"x={local['cx']:.2f} y={local['cy']:.2f} w={local['cw']:.2f} h={local['ch']:.2f}")
         return {**local, "source": "local"}
+
+    if os.environ.get("BOCUT_ALLOW_CLOUD_WEBCAM") != "1":
+        log("Авто-вебка: локально не найдена. Отправка кадров в облако отключена.")
+        return None
 
     cfg = cfg if cfg is not None else ai.load_config()
     if not ai.has_key(cfg):

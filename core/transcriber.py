@@ -309,6 +309,7 @@ def _download_whisper_snapshot(
                 etag_timeout=60,
                 max_workers=4,
                 endpoint=endpoint,
+                token=False,
             )
         )
     if not _is_valid_model_dir(local_path):

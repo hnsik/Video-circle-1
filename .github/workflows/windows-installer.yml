@@ -1,0 +1,99 @@
+name: Windows installer
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/windows-installer.yml"
+      - "build/**"
+      - "core/**"
+      - "studio/**"
+      - "circle_editor/**"
+      - "requirements.txt"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 100
+    env:
+      PYTHONUTF8: "1"
+      STORAGE_ROOT: ${{ runner.temp }}\boCut
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+      - name: Install build dependencies
+        run: |
+          python -m pip install -r requirements.txt "nuitka>=4.0,<5" pytest ordered-set zstandard
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm --prefix studio/web ci
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Verify and extract pinned media tools
+        run: |
+          $bin = Join-Path $env:STORAGE_ROOT 'release_build\vendor\bin'
+          New-Item -ItemType Directory -Path $bin -Force | Out-Null
+          function Get-VerifiedAsset($url, $name, $expected) {
+            $destination = Join-Path $env:RUNNER_TEMP $name
+            Invoke-WebRequest -Uri $url -OutFile $destination
+            if ((Get-FileHash -Algorithm SHA256 $destination).Hash -ne $expected) {
+              throw "Incorrect SHA256: $name"
+            }
+            return $destination
+          }
+          $yt = Get-VerifiedAsset 'https://github.com/yt-dlp/yt-dlp/releases/download/2026.11.23/yt-dlp.exe' 'yt-dlp.exe' '622ed48023cac1daa52a3bf3a6ac38f03514de214b5f0fa069389fd0f6d17e5c'
+          $deno = Get-VerifiedAsset 'https://github.com/denoland/deno/releases/download/v2.9.8/deno-x86_64-pc-windows-msvc.zip' 'deno.zip' 'cba84b26e0df5ae7f74fc66b86a95b866872a86292ebd84fa1e959927edd93bf'
+          $ffmpeg = Get-VerifiedAsset 'https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-essentials_build.zip' 'ffmpeg.zip' 'b9bbbb3acece000cbeec994f856649354e52c773807841e78908374b24d658fd'
+          $tools = Join-Path $env:RUNNER_TEMP 'verified-media-tools'
+          Expand-Archive $deno (Join-Path $tools 'deno')
+          Expand-Archive $ffmpeg (Join-Path $tools 'ffmpeg')
+          Copy-Item $yt $bin
+          foreach ($name in 'deno.exe', 'ffmpeg.exe', 'ffprobe.exe') {
+            $matches = @(Get-ChildItem $tools -Filter $name -Recurse -File)
+            if ($matches.Count -ne 1) { throw "Expected exactly one $name" }
+            Copy-Item $matches[0].FullName $bin
+          }
+      - name: Build and smoke test Windows installer
+        shell: cmd
+        run: python -m build.build_release
+      - name: Test installed circle editor
+        run: |
+          $dist = Join-Path $env:STORAGE_ROOT 'release_build\installer'
+          $installers = @(Get-ChildItem $dist -Filter '*.exe')
+          if ($installers.Count -ne 1) { throw 'Expected exactly one installer' }
+          $path = Join-Path $env:RUNNER_TEMP 'installed-circle-studio'
+          $process = Start-Process $installers[0].FullName -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/LANG=english', "/DIR=`"$path`"" -Wait -PassThru
+          if ($process.ExitCode -ne 0) { throw "Installation failed with exit code $($process.ExitCode)" }
+          $env:VCS_DATA = Join-Path $env:RUNNER_TEMP 'installed-circle-data'
+          $process = Start-Process (Join-Path $path 'boCut.exe') -ArgumentList '--circle-editor','--smoke' -PassThru
+          if (-not $process.WaitForExit(90000)) {
+            $process.Kill()
+            throw 'Circle editor smoke test timed out'
+          }
+          if ($process.ExitCode -ne 0) { throw "Circle editor failed with exit code $($process.ExitCode)" }
+          if (-not (Test-Path (Join-Path $env:VCS_DATA 'studio.sqlite3'))) { throw 'Circle editor did not initialize' }
+      - name: Scan installer with Microsoft Defender when available
+        run: |
+          $command = Get-Command Get-MpComputerStatus -ErrorAction SilentlyContinue
+          if (-not $command -or -not (Get-MpComputerStatus -ErrorAction SilentlyContinue).AntivirusEnabled) {
+            Write-Warning 'Microsoft Defender is unavailable on this runner. No antivirus result was obtained.'
+            exit 0
+          }
+          $scanner = Join-Path $env:ProgramFiles 'Windows Defender\MpCmdRun.exe'
+          & $scanner -Scan -ScanType 3 -File (Join-Path $env:STORAGE_ROOT 'release_build\installer') -DisableRemediation
+          if ($LASTEXITCODE -ne 0) { throw "Defender returned $LASTEXITCODE" }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: boCut-Circle-Studio-Windows-x64
+          path: |
+            ${{ env.STORAGE_ROOT }}/release_build/installer/*.exe
+            ${{ env.STORAGE_ROOT }}/release_build/installer/SHA256SUMS.txt
+          if-no-files-found: error

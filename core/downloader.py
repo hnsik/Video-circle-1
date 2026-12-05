@@ -569,7 +569,7 @@ def get_ytdlp_version(force_refresh: bool = False) -> str:
 
 def _download_ytdlp_exe_to_user_bin() -> str:
     """Скачивает свежий yt-dlp.exe в USER_DATA_DIR/bin/yt-dlp.exe с проверкой --version."""
-    import httpx
+    from core.component_updates import COMPONENTS, _download, _get_client, _release
     from utils.system_check import run_hidden
 
     runtime.ensure_user_data_ready()
@@ -578,18 +578,10 @@ def _download_ytdlp_exe_to_user_bin() -> str:
     dst = bin_dir / ("yt-dlp.exe" if sys.platform.startswith("win") else "yt-dlp")
     tmp = bin_dir / ("yt-dlp.new.exe" if sys.platform.startswith("win") else "yt-dlp.new")
 
-    proxy = _system_proxy()
-    client_kw: dict = {"follow_redirects": True, "timeout": 180.0}
-    if proxy:
-        client_kw["proxy"] = proxy
     try:
-        with httpx.Client(**client_kw) as client:
-            with client.stream("GET", YTDLP_EXE_RELEASE_URL, headers={"User-Agent": "boCut-Studio"}) as resp:
-                resp.raise_for_status()
-                with tmp.open("wb") as fh:
-                    for chunk in resp.iter_bytes(chunk_size=1024 * 256):
-                        if chunk:
-                            fh.write(chunk)
+        with _get_client() as client:
+            _, url, sha256 = _release(client, COMPONENTS["yt-dlp"])
+            _download(client, url, sha256, tmp)
         if not tmp.is_file() or tmp.stat().st_size < 1_000_000:
             raise RuntimeError("Скачанный файл yt-dlp.exe повреждён или слишком мал")
         ver_proc = run_hidden([str(tmp), "--version"], capture_output=True, text=True, timeout=20)

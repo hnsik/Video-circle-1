@@ -94,6 +94,7 @@ def compile_nuitka_standalone(build_root: Path) -> Path:
         "--include-qt-plugins=qml,multimedia",
         "--assume-yes-for-downloads",
         "--lto=no",
+        "--msvc=latest",
         "--jobs=4",
         "--no-pyi-file",
         "--windows-console-mode=disable",

@@ -110,6 +110,7 @@ class TestWebcamDetectLocal(unittest.TestCase):
 
         self.assertIsNone(res)
 
+    @mock.patch.dict("os.environ", {"BOCUT_ALLOW_CLOUD_WEBCAM": "1"})
     def test_fallback_chain_with_and_without_qwen_key(self):
         frame = np.zeros((360, 640, 3), dtype=np.uint8)
 
