@@ -138,6 +138,34 @@ def compile_nuitka_standalone(build_root: Path) -> Path:
     return dist_bundle
 
 
+def compile_pyinstaller_standalone(build_root: Path) -> Path:
+    """Create the same standalone layout using the PyInstaller Windows bootloader."""
+    out_root = build_root / "dist"
+    cmd = [
+        sys.executable, "-m", "PyInstaller", "--noconfirm", "--windowed",
+        "--name", "boCut", "--contents-directory", ".",
+        "--distpath", str(out_root), "--workpath", str(build_root / "cache" / "pyinstaller"),
+        "--specpath", str(build_root / "cache"),
+        "--icon", str(REPO_ROOT / "assets" / "icon.ico"),
+        "--paths", str(REPO_ROOT),
+    ]
+    for module in (
+        "uvicorn.logging", "uvicorn.loops.auto", "uvicorn.protocols.http.auto",
+        "uvicorn.protocols.websockets.auto", "uvicorn.lifespan.on",
+        "webview.platforms.winforms", "webview.platforms.edgechromium",
+        "PySide6.QtQml", "PySide6.QtQuick", "PySide6.QtQuickControls2",
+        "PySide6.QtMultimedia", "PySide6.QtNetwork", "PySide6.QtSvg",
+    ):
+        cmd.extend(("--hidden-import", module))
+    for package in ("faster_whisper", "ctranslate2", "onnxruntime"):
+        cmd.extend(("--collect-data", package))
+    for package in ("tkinter", "matplotlib", "IPython", "pytest", "PyQt5", "PyQt6"):
+        cmd.extend(("--exclude-module", package))
+    cmd.append(str(REPO_ROOT / "studio" / "desktop.py"))
+    subprocess.run(cmd, cwd=REPO_ROOT, check=True)
+    return out_root / "boCut"
+
+
 def _copy_vendor_bins(dist_bundle: Path, vendor_bin: Path) -> None:
     target_bin = dist_bundle / "bin"
     target_bin.mkdir(parents=True, exist_ok=True)
@@ -471,6 +499,7 @@ def smoke_test_frozen_exe(dist_bundle: Path, build_root: Path) -> dict:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
+    parser.add_argument("--freezer", choices=("nuitka", "pyinstaller"), default="nuitka")
     parser.add_argument("--package-only", action="store_true", help="Build the update ZIP without Inno Setup")
     args = parser.parse_args()
     t_total = time.monotonic()
@@ -488,8 +517,9 @@ def main() -> None:
     timings["frontend_vendor"] = time.monotonic() - t0
 
     t0 = time.monotonic()
-    dist_bundle = compile_nuitka_standalone(build_root)
-    timings["nuitka"] = time.monotonic() - t0
+    compile_app = compile_pyinstaller_standalone if args.freezer == "pyinstaller" else compile_nuitka_standalone
+    dist_bundle = compile_app(build_root)
+    timings[args.freezer] = time.monotonic() - t0
 
     _copy_vendor_bins(dist_bundle, vendor_bin)
     _copy_clean_assets(dist_bundle, web_dist)
